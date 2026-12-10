@@ -1,0 +1,444 @@
+{
+  "schema_version": 1,
+  "project_name": "solo-0105-cinderwell",
+  "project_shape": "fullstack",
+  "modules": [
+    {
+      "id": "http",
+      "purpose": "请求到槽、票据和策略操作的映射",
+      "paths": [
+        "cinderwell/transport/commands.py",
+        "cinderwell/transport/server.py"
+      ]
+    },
+    {
+      "id": "write",
+      "purpose": "草稿可见进度、写入和封存的完成边界",
+      "paths": [
+        "cinderwell/store/writers.py"
+      ]
+    },
+    {
+      "id": "index",
+      "purpose": "槽名与槽身份的分别寻址及退出状态",
+      "paths": [
+        "cinderwell/store/names.py",
+        "cinderwell/service.py"
+      ]
+    },
+    {
+      "id": "volume",
+      "purpose": "实际暂存盘的写入、同步、摘要、开读及删除",
+      "paths": [
+        "cinderwell/store/volume.py"
+      ]
+    },
+    {
+      "id": "capacity",
+      "purpose": "逻辑字节、在册件数与入场读流额度",
+      "paths": [
+        "cinderwell/store/credits.py"
+      ]
+    },
+    {
+      "id": "ticket",
+      "purpose": "依槽身份保留的票据与到期条件",
+      "paths": [
+        "cinderwell/store/tickets.py"
+      ]
+    },
+    {
+      "id": "stream",
+      "purpose": "在途引用、发送窗口、节奏快照和退出回执",
+      "paths": [
+        "cinderwell/store/readers.py",
+        "cinderwell/store/windows.py",
+        "cinderwell/transport/streams.py"
+      ]
+    },
+    {
+      "id": "reap",
+      "purpose": "撤名队筛选、有界删除与占额解除",
+      "paths": [
+        "cinderwell/store/reaper.py"
+      ]
+    },
+    {
+      "id": "policy",
+      "purpose": "现场配置、代次前置条件与恢复",
+      "paths": [
+        "cinderwell/control/policy.py",
+        "cinderwell/control/generations.py"
+      ]
+    },
+    {
+      "id": "observing",
+      "purpose": "状态快照、事件留存和进程采样",
+      "paths": [
+        "cinderwell/control/status.py",
+        "cinderwell/control/journal.py",
+        "cinderwell/control/proc_sample.py"
+      ]
+    },
+    {
+      "id": "web",
+      "purpose": "槽位操作、策略编辑和浏览器状态展示",
+      "paths": [
+        "web/index.html",
+        "web/main.js",
+        "web/actions.js"
+      ]
+    }
+  ],
+  "workflows": [
+    {
+      "id": "reserve",
+      "name": "开槽接纳",
+      "entry": "POST /cw/slots",
+      "success": "返回草稿身份或拒绝码",
+      "failure": "待回收槽仍占额时直接授予后续槽，会超出当前上限",
+      "steps": [
+        "逻辑额度可用／待释放",
+        "确认后保留全部声明量",
+        "容量归还后才允许接续工作"
+      ],
+      "module_ids": [
+        "http",
+        "write",
+        "index",
+        "volume",
+        "capacity",
+        "policy",
+        "reap"
+      ],
+      "verification": "python3 examples/walkthrough.py reserve && python3 examples/walkthrough.py reserve --contrast"
+    },
+    {
+      "id": "append",
+      "name": "顺序追加",
+      "entry": "PUT /cw/drafts/{id}?offset=0",
+      "success": "返回更新后的字节进度",
+      "failure": "越过前缀的请求成为封存的一部分",
+      "steps": [
+        "连续追加／跨越进度",
+        "成功写入介质后才可发布新版进度",
+        "保留前缀且允许完整上传继续"
+      ],
+      "module_ids": [
+        "http",
+        "write",
+        "index",
+        "volume",
+        "observing"
+      ],
+      "verification": "python3 examples/walkthrough.py append && python3 examples/walkthrough.py append --contrast"
+    },
+    {
+      "id": "seal",
+      "name": "封存定稿",
+      "entry": "POST /cw/drafts/{id}/seal",
+      "success": "签出的读票摘要和接收字节一致",
+      "failure": "封存了短文件或摘要来自不同字节",
+      "steps": [
+        "写齐／缺段",
+        "封存后公开长度和摘要指向同一份文件",
+        "完整写入前保持对下载方不可见"
+      ],
+      "module_ids": [
+        "http",
+        "write",
+        "index",
+        "volume",
+        "observing",
+        "ticket"
+      ],
+      "verification": "python3 examples/walkthrough.py seal && python3 examples/walkthrough.py seal --contrast"
+    },
+    {
+      "id": "ticket",
+      "name": "签发和到期",
+      "entry": "POST /cw/slots/{name}/ticket",
+      "success": "到期和有效票公开响应不同",
+      "failure": "新读采用过期的身份许可",
+      "steps": [
+        "有效／跨过到期线",
+        "读票按身份和单调时限放行",
+        "同名变化与到期前签发结果独立"
+      ],
+      "module_ids": [
+        "http",
+        "index",
+        "ticket",
+        "stream",
+        "observing"
+      ],
+      "verification": "python3 examples/walkthrough.py ticket && python3 examples/walkthrough.py ticket --contrast"
+    },
+    {
+      "id": "window",
+      "name": "固定半开窗",
+      "entry": "GET /cw/read/{ticket}?start=1&end=4096",
+      "success": "客户端收到窗口与准确的字节序列",
+      "failure": "同名替换从另一个身份取字节或回错长度",
+      "steps": [
+        "源撤名后仍有票／票已关闭",
+        "在持续有效票下按精确边界返回原槽字节",
+        "窗口和消费身份独立且可对照"
+      ],
+      "module_ids": [
+        "http",
+        "stream",
+        "volume",
+        "ticket",
+        "policy"
+      ],
+      "verification": "python3 examples/walkthrough.py window && python3 examples/walkthrough.py window --contrast"
+    },
+    {
+      "id": "close",
+      "name": "读票关闭与在途分离",
+      "entry": "POST /cw/read/{ticket}/close",
+      "success": "旧读取完整、再使用原票被拒绝",
+      "failure": "关闭资格直接终止在途字节",
+      "steps": [
+        "票已关闭／读流仍在途",
+        "已入场响应读完之前保留内容和读名额",
+        "读消费完成后才可释放文件"
+      ],
+      "module_ids": [
+        "http",
+        "ticket",
+        "stream",
+        "volume",
+        "reap",
+        "observing"
+      ],
+      "verification": "python3 examples/walkthrough.py close && python3 examples/walkthrough.py close --contrast"
+    },
+    {
+      "id": "retire",
+      "name": "带身份撤名",
+      "entry": "POST /cw/slots/{name}/retire",
+      "success": "旧读得到旧版，按槽名签新票才见新版",
+      "failure": "把重开号写到旧槽或无意撤下新槽",
+      "steps": [
+        "撤名和同名重开",
+        "旧身份不能撤下新持有者",
+        "多重旧引用保持各自身份"
+      ],
+      "module_ids": [
+        "http",
+        "index",
+        "ticket",
+        "reap",
+        "observing"
+      ],
+      "verification": "python3 examples/walkthrough.py retire && python3 examples/walkthrough.py retire --contrast"
+    },
+    {
+      "id": "reap",
+      "name": "有界回收",
+      "entry": "POST /cw/reap",
+      "success": "回收回执和余量共同改变后续接纳",
+      "failure": "占用未归还、回收了持票对象或越过当轮边界",
+      "steps": [
+        "有持票障碍且后续可回收",
+        "每轮只尝试有界件数且允许跳过仍持有者",
+        "同一回收流维护前台可消费的数据"
+      ],
+      "module_ids": [
+        "http",
+        "reap",
+        "ticket",
+        "volume",
+        "capacity",
+        "observing",
+        "policy"
+      ],
+      "verification": "python3 examples/walkthrough.py reap && python3 examples/walkthrough.py reap --contrast"
+    },
+    {
+      "id": "publish",
+      "name": "策略在线发布",
+      "entry": "POST /cw/policy",
+      "success": "响应头代次区分前后读流",
+      "failure": "以新块参数重解释旧流，或下一读仍看到旧代",
+      "steps": [
+        "长读固定旧代且新请求进入后续代",
+        "现行上限用于新接纳，已经开始的流仍使用原参数",
+        "读取准入受现行资源压力约束"
+      ],
+      "module_ids": [
+        "http",
+        "policy",
+        "stream",
+        "capacity",
+        "reap",
+        "observing"
+      ],
+      "verification": "python3 examples/walkthrough.py publish && python3 examples/walkthrough.py publish --contrast"
+    },
+    {
+      "id": "restore",
+      "name": "同进程恢复",
+      "entry": "POST /cw/policy/restore",
+      "success": "过期 409 和成功新代均能从外部确认",
+      "failure": "过时操作者盖掉新一轮值守决定",
+      "steps": [
+        "现行代次／过期代次",
+        "只根据现行代次恢复到一套已有参数并产生新代",
+        "恢复时继续区分旧流和新流"
+      ],
+      "module_ids": [
+        "http",
+        "policy",
+        "stream",
+        "capacity",
+        "reap",
+        "observing"
+      ],
+      "verification": "python3 examples/walkthrough.py restore && python3 examples/walkthrough.py restore --contrast"
+    },
+    {
+      "id": "abort",
+      "name": "草稿撤销",
+      "entry": "POST /cw/drafts/{id}/abort",
+      "success": "无效草稿响应与回收前后占额可区分",
+      "failure": "撤掉名字却允许追加，或者释放占额早于删除",
+      "steps": [
+        "部分进度已写但尚未封存",
+        "撤销后禁止继续写，实际文件移除前保留占额",
+        "重开名字仍需要新身份和实际占额"
+      ],
+      "module_ids": [
+        "http",
+        "write",
+        "index",
+        "reap",
+        "capacity",
+        "volume"
+      ],
+      "verification": "python3 examples/walkthrough.py abort && python3 examples/walkthrough.py abort --contrast"
+    },
+    {
+      "id": "status",
+      "name": "现场状态",
+      "entry": "GET /cw/status",
+      "success": "仍保留的字节和票据均能观察",
+      "failure": "把可见名称的和当成全部占额",
+      "steps": [
+        "有票的撤名对象与尚未封存对象同存",
+        "状态中每槽进度、占额和保留分别解释",
+        "场景切换后通过接纳回执核对资源可用性"
+      ],
+      "module_ids": [
+        "http",
+        "observing",
+        "index",
+        "capacity",
+        "policy",
+        "ticket"
+      ],
+      "verification": "python3 examples/walkthrough.py status && python3 examples/walkthrough.py status --contrast"
+    },
+    {
+      "id": "process",
+      "name": "Linux 进程取样",
+      "entry": "GET /cw/process",
+      "success": "前后进程一致但 rchar 随负荷不同",
+      "failure": "把缓存命中解释成无读取或把卷余量解释成本服务保留",
+      "steps": [
+        "相同进程空闲／实际收发载荷",
+        "报告实际累计读和 CPU，同时区分页与卷观察",
+        "用相同 PID 下增量限定观测口径"
+      ],
+      "module_ids": [
+        "http",
+        "observing",
+        "volume",
+        "stream"
+      ],
+      "verification": "python3 examples/walkthrough.py process && python3 examples/walkthrough.py process --contrast"
+    },
+    {
+      "id": "events",
+      "name": "有限事件续看",
+      "entry": "GET /cw/events?after=0",
+      "success": "游标过旧时显式标为缺口",
+      "failure": "断档被解释为零拒绝或零离场",
+      "steps": [
+        "留存内／游标落在淘汰之前",
+        "按真实顺序返回仍存在的事件，保留缺口",
+        "对照连续事件和独立客户端证明覆盖"
+      ],
+      "module_ids": [
+        "http",
+        "observing",
+        "stream",
+        "policy"
+      ],
+      "verification": "python3 examples/walkthrough.py events && python3 examples/walkthrough.py events --contrast"
+    },
+    {
+      "id": "receipts",
+      "name": "提交响应与服务进度",
+      "entry": "PUT /cw/drafts/{id}?offset=0",
+      "success": "两种客户端观测都不能改变服务所见进度",
+      "failure": "客户端重发把已有前缀覆盖",
+      "steps": [
+        "HTTP 结果被读取／被丢弃",
+        "服务可见进度以持久草稿中的已接受字节为界",
+        "确认失败之后客户端仍能完成剩余段"
+      ],
+      "module_ids": [
+        "http",
+        "write",
+        "index",
+        "volume",
+        "observing"
+      ],
+      "verification": "python3 examples/walkthrough.py receipts && python3 examples/walkthrough.py receipts --contrast"
+    },
+    {
+      "id": "reconnect",
+      "name": "中断后再读",
+      "entry": "GET /cw/read/{ticket}?start=8192",
+      "success": "连接关闭后名额归还且同票有效字节保持",
+      "failure": "连接中断让名额滞留或断开与完成不可区分",
+      "steps": [
+        "接收完整／对端提前断开",
+        "读资格与每个连接的收尾独立",
+        "相同读票下一次重读不改旧观察代次"
+      ],
+      "module_ids": [
+        "http",
+        "stream",
+        "volume",
+        "ticket",
+        "observing",
+        "policy"
+      ],
+      "verification": "python3 examples/walkthrough.py reconnect && python3 examples/walkthrough.py reconnect --contrast"
+    }
+  ],
+  "complexity": {
+    "mechanisms": [
+      "policy_rules",
+      "batch_transaction",
+      "snapshot_consistency",
+      "time_semantics",
+      "snapshot_consistency",
+      "concurrency",
+      "lineage",
+      "resource_lifecycle",
+      "versioning_audit",
+      "recovery_rollback",
+      "state_machine",
+      "capacity",
+      "snapshot_consistency",
+      "versioning_audit",
+      "idempotency",
+      "error_propagation"
+    ]
+  }
+}

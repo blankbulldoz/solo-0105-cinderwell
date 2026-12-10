@@ -1,0 +1,80 @@
+{
+  "schema_version": 1,
+  "language": "Python",
+  "frontend": "HTML, CSS, JavaScript",
+  "project_shape": "fullstack",
+  "source_extensions": [
+    ".py",
+    ".html",
+    ".js",
+    ".css"
+  ],
+  "testing": "deferred",
+  "build_command": "python3 -m compileall -q cinderwell examples",
+  "workflow_checks": [
+    {
+      "workflow_id": "reserve",
+      "command": "python3 examples/walkthrough.py reserve && python3 examples/walkthrough.py reserve --contrast"
+    },
+    {
+      "workflow_id": "append",
+      "command": "python3 examples/walkthrough.py append && python3 examples/walkthrough.py append --contrast"
+    },
+    {
+      "workflow_id": "seal",
+      "command": "python3 examples/walkthrough.py seal && python3 examples/walkthrough.py seal --contrast"
+    },
+    {
+      "workflow_id": "ticket",
+      "command": "python3 examples/walkthrough.py ticket && python3 examples/walkthrough.py ticket --contrast"
+    },
+    {
+      "workflow_id": "window",
+      "command": "python3 examples/walkthrough.py window && python3 examples/walkthrough.py window --contrast"
+    },
+    {
+      "workflow_id": "close",
+      "command": "python3 examples/walkthrough.py close && python3 examples/walkthrough.py close --contrast"
+    },
+    {
+      "workflow_id": "retire",
+      "command": "python3 examples/walkthrough.py retire && python3 examples/walkthrough.py retire --contrast"
+    },
+    {
+      "workflow_id": "reap",
+      "command": "python3 examples/walkthrough.py reap && python3 examples/walkthrough.py reap --contrast"
+    },
+    {
+      "workflow_id": "publish",
+      "command": "python3 examples/walkthrough.py publish && python3 examples/walkthrough.py publish --contrast"
+    },
+    {
+      "workflow_id": "restore",
+      "command": "python3 examples/walkthrough.py restore && python3 examples/walkthrough.py restore --contrast"
+    },
+    {
+      "workflow_id": "abort",
+      "command": "python3 examples/walkthrough.py abort && python3 examples/walkthrough.py abort --contrast"
+    },
+    {
+      "workflow_id": "status",
+      "command": "python3 examples/walkthrough.py status && python3 examples/walkthrough.py status --contrast"
+    },
+    {
+      "workflow_id": "process",
+      "command": "python3 examples/walkthrough.py process && python3 examples/walkthrough.py process --contrast"
+    },
+    {
+      "workflow_id": "events",
+      "command": "python3 examples/walkthrough.py events && python3 examples/walkthrough.py events --contrast"
+    },
+    {
+      "workflow_id": "receipts",
+      "command": "python3 examples/walkthrough.py receipts && python3 examples/walkthrough.py receipts --contrast"
+    },
+    {
+      "workflow_id": "reconnect",
+      "command": "python3 examples/walkthrough.py reconnect && python3 examples/walkthrough.py reconnect --contrast"
+    }
+  ]
+}

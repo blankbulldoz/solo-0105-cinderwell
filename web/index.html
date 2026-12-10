@@ -1,0 +1,85 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>炭槽 · 在线暂存</title>
+  <link rel="stylesheet" href="/cw/base.css">
+  <link rel="stylesheet" href="/cw/workbench.css">
+</head>
+<body>
+  <header class="masthead"><div class="shell topbar">
+    <h1><span class="mark" aria-hidden="true"></span>炭槽 <small>字节暂存工作面</small></h1>
+    <span class="signal" id="connection" role="status">正在连接</span>
+  </div></header>
+  <main class="shell">
+    <section class="metrics" aria-label="在线状态">
+      <div><span>暂存占额</span><strong id="charge">—</strong><meter id="space-meter" min="0" max="100" value="0" aria-label="暂存占额比例"></meter></div>
+      <div><span>在途读流</span><strong id="reads">—</strong></div>
+      <div><span>待回收槽</span><strong id="retired">—</strong></div>
+      <div><span>运行策略</span><strong id="edition">—</strong><small id="process">—</small></div>
+    </section>
+    <p id="notice" role="status" class="notice" hidden></p>
+    <div class="desk">
+      <div class="stack">
+      <section class="panel slots" aria-labelledby="slots-heading">
+        <header><h2 id="slots-heading">暂存槽</h2><button id="reap" type="button">立即回收一轮</button></header>
+        <form id="create" class="create">
+          <label>槽名<input name="name" pattern="[A-Za-z0-9_\-]{1,36}" required placeholder="例如 kiln-a"></label>
+          <label>声明字节数<input name="size" type="number" min="1" max="8388608" value="32" required></label>
+          <button class="primary">开槽</button>
+        </form>
+        <div class="scroll"><table>
+          <thead><tr><th scope="col">槽名 / 身份</th><th scope="col">状态</th><th scope="col">接纳进度</th><th scope="col">读票</th><th scope="col">在途</th></tr></thead>
+          <tbody id="slot-list"></tbody>
+        </table></div>
+      </section>
+      <section class="panel" aria-labelledby="journal-heading">
+        <header><h2 id="journal-heading">进程事件</h2><span id="event-count" class="subtle"></span></header>
+        <ol id="events" class="events"></ol>
+      </section>
+      </div>
+      <div class="stack">
+      <section class="panel work" aria-labelledby="selection-heading">
+        <header><div><h2 id="selection-heading">槽位操作</h2><p id="selection">从左侧选择一个槽</p></div></header>
+        <div id="draft-controls" class="controls" hidden>
+          <form id="append">
+            <label>分段内容<textarea name="chunk" rows="3" placeholder="从当前偏移追加 UTF-8 字节" required></textarea></label>
+            <button class="primary">追加</button>
+          </form>
+          <div class="actions"><button id="seal" type="button">封存</button><button id="abort" type="button">撤销草稿</button></div>
+        </div>
+        <div id="seal-controls" class="controls" hidden>
+          <form id="issue" class="inline"><label>票据期限（毫秒）<input name="ttl" type="number" min="100" max="60000" value="20000" required></label><button>签发读票</button></form>
+          <button id="retire" type="button">撤下当前槽名</button>
+        </div>
+        <form id="read" class="controls" hidden>
+          <p id="ticket-label" class="subtle"></p>
+          <div class="inline window"><label>起始字节<input name="start" type="number" min="0" value="0"></label><label>结束字节（不含）<input name="end" type="number" min="1" placeholder="槽尾"></label></div>
+          <div class="actions"><button class="primary">读取并保存</button><button id="close" type="button">关闭读票</button></div>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="policy-heading">
+        <header><div><h2 id="policy-heading">在线策略</h2><p id="edit-edition">正在读取当前代次</p></div><button id="reload" type="button">装载现行值</button></header>
+        <form id="policy" class="controls" autocomplete="off">
+          <div class="policy-grid">
+            <label>占额上限（字节）<input name="limit_bytes" type="number" min="1024" max="268435456" required></label>
+            <label>读流名额<input name="max_reads" type="number" min="1" max="48" required></label>
+            <label>读块（字节）<input name="chunk_bytes" type="number" min="4096" max="262144" required></label>
+            <label>块间间隔（毫秒）<input name="pause_ms" type="number" min="0" max="40" required></label>
+            <label>回收节拍（毫秒）<input name="reap_every_ms" type="number" min="40" max="10000" required></label>
+            <label>每轮回收上限<input name="reap_items" type="number" min="1" max="64" required></label>
+          </div>
+          <div class="actions"><button class="primary">发布策略</button><button id="restore" type="button">恢复前一策略</button></div>
+        </form>
+      </section>
+      <section class="panel" aria-labelledby="process-heading">
+        <header><h2 id="process-heading">进程取样</h2><span class="subtle" id="sampling"></span></header>
+        <dl class="sample" id="process-sample"></dl>
+      </section>
+      </div>
+    </div>
+  </main>
+  <script type="module" src="/cw/main.js"></script>
+</body>
+</html>

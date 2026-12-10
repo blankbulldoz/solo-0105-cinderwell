@@ -1,0 +1,2970 @@
+{
+  "task_source_schema_version": 1,
+  "cc_feedback_profile": "cc-feedback-2611",
+  "project_domain": "系统与存储",
+  "project_subdirection": "运行态黑盒剖析与原地热修",
+  "supported_task_types": [
+    "功能开发",
+    "代码重构",
+    "功能优化",
+    "质量保障",
+    "项目维护",
+    "技术讨论",
+    "问题排查与诊断",
+    "部署运维"
+  ],
+  "type_coverage": {
+    "功能开发": {
+      "status": "supported",
+      "reason": "有独立占额、分段可见性、固定读窗与读票，可以接入新的多主体字节交付协议。",
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/windows.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/responses.py",
+        "cinderwell/transport/streams.py"
+      ]
+    },
+    "Bugfix": {
+      "status": "no_verified_defect",
+      "reason": "已复演既有对外契约；没有保留经过验证且满足困难要求的真实缺陷。",
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/service.py",
+        "cinderwell/store/names.py",
+        "cinderwell/control/generations.py"
+      ]
+    },
+    "代码重构": {
+      "status": "supported",
+      "reason": "发送、读流入场、离场和回收共用同一生命周期，可重整边界并用在途与中止状态复核。",
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/streams.py",
+        "cinderwell/store/windows.py"
+      ]
+    },
+    "功能优化": {
+      "status": "supported",
+      "reason": "连续上传、按身份撤名与立即切代皆可在保持已有客户端行为的情况下扩展。",
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/service.py",
+        "cinderwell/store/names.py",
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py"
+      ]
+    },
+    "依赖升级与迁移": {
+      "status": "unsupported",
+      "reason": "Python 标准库提供服务，需要跨实例兼容的临时存储格式和指定迁移目标尚未建立。",
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/control/proc_sample.py"
+      ]
+    },
+    "质量保障": {
+      "status": "supported",
+      "reason": "票据失效、撤名与连接断开有可核验交错，可以覆盖真实磁盘删除与容量的时间边界。",
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/streams.py"
+      ]
+    },
+    "项目维护": {
+      "status": "supported",
+      "reason": "运行值守可补全区分拒单来源、票据保留和进程代次证据的交接文档。",
+      "source_anchors": [
+        "cinderwell/control/status.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/service.py",
+        "cinderwell/control/generations.py",
+        "cinderwell/control/journal.py",
+        "cinderwell/store/readers.py"
+      ]
+    },
+    "技术讨论": {
+      "status": "supported",
+      "reason": "短窗口可对照有条件可回收、全被占用和原地调整时的后续接纳，为容量决策提供事实。",
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/reaper.py",
+        "cinderwell/control/proc_sample.py",
+        "cinderwell/store/volume.py"
+      ]
+    },
+    "问题排查与诊断": {
+      "status": "supported",
+      "reason": "相同拒绝码在持票与可回收队列不同压力下可复演，能核对占用来源及影响。",
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/control/status.py",
+        "cinderwell/store/reaper.py"
+      ]
+    },
+    "部署运维": {
+      "status": "supported",
+      "reason": "真实 Linux 临时卷、在线发布和代次拒绝可以形成在途可验证的自动值守交付。",
+      "source_anchors": [
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/service.py",
+        "cinderwell/control/proc_sample.py",
+        "cinderwell/store/volume.py"
+      ]
+    },
+    "泛Agent需求": {
+      "status": "unsupported",
+      "reason": "现有业务围绕正在运行的 HTTP 服务，缺少独立跨材料产物及消费方。",
+      "source_anchors": [
+        "cinderwell/control/journal.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/control/proc_sample.py",
+        "cinderwell/store/volume.py"
+      ]
+    }
+  },
+  "prompt_contract": {
+    "schema_version": 1,
+    "mode": "integrated",
+    "baseline_tier": "deep-task-ready",
+    "generation_scope": {
+      "mode": "all_supported"
+    },
+    "maximum_project_prompts": 10,
+    "minimum_active_prompts": {
+      "功能开发": 4,
+      "功能优化": 3
+    },
+    "minimum_anchors": {
+      "功能开发": 15,
+      "功能优化": 15,
+      "代码重构": 15,
+      "部署运维": 15,
+      "技术讨论": 15
+    },
+    "capacity_floor": {
+      "modules": 8,
+      "workflows": 10,
+      "mechanisms": 8,
+      "entities": 8,
+      "state_machines": 5,
+      "extension_seams": 12,
+      "tension_points": 10
+    }
+  },
+  "entities": [
+    {
+      "id": "slot",
+      "label": "槽身份",
+      "relations": [
+        "名字索引、文件、读票由槽身份关联"
+      ],
+      "invariants": [
+        "同名重开产生新身份"
+      ]
+    },
+    {
+      "id": "name",
+      "label": "可见槽名",
+      "relations": [
+        "指向仍接纳操作的槽位"
+      ],
+      "invariants": [
+        "撤名后不再按名字取旧槽"
+      ]
+    },
+    {
+      "id": "window",
+      "label": "读窗",
+      "relations": [
+        "引用读流中的源文件位置"
+      ],
+      "invariants": [
+        "半开且非空"
+      ]
+    },
+    {
+      "id": "ticket",
+      "label": "读票",
+      "relations": [
+        "保留一个固定身份以供该消费者读取"
+      ],
+      "invariants": [
+        "到期或关闭后拒绝新读"
+      ]
+    },
+    {
+      "id": "transfer",
+      "label": "读流",
+      "relations": [
+        "持有已经进入交付的槽身份和代次"
+      ],
+      "invariants": [
+        "离场归还名额并释放文件引用"
+      ]
+    },
+    {
+      "id": "edition",
+      "label": "策略代次",
+      "relations": [
+        "现行代次控制准入、读流入场和回收"
+      ],
+      "invariants": [
+        "发布和恢复均产生递增代次"
+      ]
+    },
+    {
+      "id": "charge",
+      "label": "声明占额",
+      "relations": [
+        "同一槽身份从开槽保留到文件清理"
+      ],
+      "invariants": [
+        "撤名和关闭不直接减少占额"
+      ]
+    },
+    {
+      "id": "sweep",
+      "label": "回收轮",
+      "relations": [
+        "引用现行代次与当前撤名槽"
+      ],
+      "invariants": [
+        "成功删除才归还保留量"
+      ]
+    },
+    {
+      "id": "event",
+      "label": "事件",
+      "relations": [
+        "事件关联读流代次或操作触达的身份"
+      ],
+      "invariants": [
+        "进程内序号递增，存在有界留存"
+      ]
+    },
+    {
+      "id": "sample",
+      "label": "进程样本",
+      "relations": [
+        "同一 PID 的取样可形成过程增量"
+      ],
+      "invariants": [
+        "进程级与卷级计数口径分别展示"
+      ]
+    }
+  ],
+  "state_machines": [
+    {
+      "subject": "slot",
+      "states": [
+        "draft",
+        "sealed",
+        "retired",
+        "reaped"
+      ],
+      "transitions": [
+        "draft->sealed",
+        "draft->retired",
+        "sealed->retired",
+        "retired->reaped"
+      ],
+      "invariants": [
+        "同名重开产生新身份"
+      ]
+    },
+    {
+      "subject": "ticket",
+      "states": [
+        "valid",
+        "closed",
+        "expired"
+      ],
+      "transitions": [
+        "valid->closed",
+        "valid->expired"
+      ],
+      "invariants": [
+        "到期或关闭后拒绝新读"
+      ]
+    },
+    {
+      "subject": "transfer",
+      "states": [
+        "admitted",
+        "complete",
+        "aborted"
+      ],
+      "transitions": [
+        "admitted->complete",
+        "admitted->aborted"
+      ],
+      "invariants": [
+        "离场归还名额并释放文件引用"
+      ]
+    },
+    {
+      "subject": "edition",
+      "states": [
+        "current",
+        "previous",
+        "superseded"
+      ],
+      "transitions": [
+        "current->previous",
+        "previous->superseded"
+      ],
+      "invariants": [
+        "发布和恢复均产生递增代次"
+      ]
+    },
+    {
+      "subject": "charge",
+      "states": [
+        "reserved",
+        "held_retired",
+        "released"
+      ],
+      "transitions": [
+        "reserved->held_retired",
+        "held_retired->released"
+      ],
+      "invariants": [
+        "撤名和关闭不直接减少占额"
+      ]
+    },
+    {
+      "subject": "name",
+      "states": [
+        "absent",
+        "assigned"
+      ],
+      "transitions": [
+        "absent->assigned",
+        "assigned->absent"
+      ],
+      "invariants": [
+        "撤名后不再按名字取旧槽"
+      ]
+    }
+  ],
+  "capability_families": [
+    {
+      "id": "admission",
+      "family": "占额与接纳",
+      "occupied_by": [
+        "reserve",
+        "status"
+      ],
+      "available": true
+    },
+    {
+      "id": "write",
+      "family": "分段与封存",
+      "occupied_by": [
+        "append",
+        "seal",
+        "abort",
+        "receipts"
+      ],
+      "available": true
+    },
+    {
+      "id": "read",
+      "family": "票据与字节交付",
+      "occupied_by": [
+        "ticket",
+        "window",
+        "close",
+        "reconnect"
+      ],
+      "available": true
+    },
+    {
+      "id": "maintenance",
+      "family": "撤名与容量回收",
+      "occupied_by": [
+        "retire",
+        "reap"
+      ],
+      "available": true
+    },
+    {
+      "id": "policy",
+      "family": "版本化与恢复",
+      "occupied_by": [
+        "publish",
+        "restore"
+      ],
+      "available": true
+    },
+    {
+      "id": "telemetry",
+      "family": "运行态观测",
+      "occupied_by": [
+        "process",
+        "events"
+      ],
+      "available": true
+    }
+  ],
+  "extension_seams": [
+    {
+      "id": "reserve",
+      "anchor": "声明预留",
+      "entry": "POST /cw/slots",
+      "distinct_outcome": "容量归还后才允许接续工作",
+      "mechanism": "policy_rules"
+    },
+    {
+      "id": "append",
+      "anchor": "接纳偏移",
+      "entry": "PUT /cw/drafts/{id}?offset=0",
+      "distinct_outcome": "保留前缀且允许完整上传继续",
+      "mechanism": "batch_transaction"
+    },
+    {
+      "id": "seal",
+      "anchor": "封槽摘要",
+      "entry": "POST /cw/drafts/{id}/seal",
+      "distinct_outcome": "完整写入前保持对下载方不可见",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "ticket",
+      "anchor": "读票期限",
+      "entry": "POST /cw/slots/{name}/ticket",
+      "distinct_outcome": "同名变化与到期前签发结果独立",
+      "mechanism": "time_semantics"
+    },
+    {
+      "id": "window",
+      "anchor": "取读窗口",
+      "entry": "GET /cw/read/{ticket}?start=1&end=4096",
+      "distinct_outcome": "窗口和消费身份独立且可对照",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "close",
+      "anchor": "在途保留",
+      "entry": "POST /cw/read/{ticket}/close",
+      "distinct_outcome": "读消费完成后才可释放文件",
+      "mechanism": "concurrency"
+    },
+    {
+      "id": "retire",
+      "anchor": "槽名归属",
+      "entry": "POST /cw/slots/{name}/retire",
+      "distinct_outcome": "多重旧引用保持各自身份",
+      "mechanism": "lineage"
+    },
+    {
+      "id": "reap",
+      "anchor": "回收队开销",
+      "entry": "POST /cw/reap",
+      "distinct_outcome": "同一回收流维护前台可消费的数据",
+      "mechanism": "resource_lifecycle"
+    },
+    {
+      "id": "publish",
+      "anchor": "读流版本",
+      "entry": "POST /cw/policy",
+      "distinct_outcome": "读取准入受现行资源压力约束",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "restore",
+      "anchor": "代次前置",
+      "entry": "POST /cw/policy/restore",
+      "distinct_outcome": "恢复时继续区分旧流和新流",
+      "mechanism": "recovery_rollback"
+    },
+    {
+      "id": "abort",
+      "anchor": "草稿退出",
+      "entry": "POST /cw/drafts/{id}/abort",
+      "distinct_outcome": "重开名字仍需要新身份和实际占额",
+      "mechanism": "state_machine"
+    },
+    {
+      "id": "status",
+      "anchor": "声明量观测",
+      "entry": "GET /cw/status",
+      "distinct_outcome": "场景切换后通过接纳回执核对资源可用性",
+      "mechanism": "capacity"
+    },
+    {
+      "id": "process",
+      "anchor": "进程 I/O 计数",
+      "entry": "GET /cw/process",
+      "distinct_outcome": "用相同 PID 下增量限定观测口径",
+      "mechanism": "snapshot_consistency"
+    },
+    {
+      "id": "events",
+      "anchor": "事件序号",
+      "entry": "GET /cw/events?after=0",
+      "distinct_outcome": "对照连续事件和独立客户端证明覆盖",
+      "mechanism": "versioning_audit"
+    },
+    {
+      "id": "receipts",
+      "anchor": "请求确认边界",
+      "entry": "PUT /cw/drafts/{id}?offset=0",
+      "distinct_outcome": "确认失败之后客户端仍能完成剩余段",
+      "mechanism": "idempotency"
+    },
+    {
+      "id": "reconnect",
+      "anchor": "读流中止",
+      "entry": "GET /cw/read/{ticket}?start=8192",
+      "distinct_outcome": "相同读票下一次重读不改旧观察代次",
+      "mechanism": "error_propagation"
+    }
+  ],
+  "tension_points": [
+    {
+      "workflow_id": "reserve",
+      "description": "逻辑额度可用／待释放时应保持：确认后保留全部声明量",
+      "observable_failure": "待回收槽仍占额时直接授予后续槽，会超出当前上限"
+    },
+    {
+      "workflow_id": "append",
+      "description": "连续追加／跨越进度时应保持：成功写入介质后才可发布新版进度",
+      "observable_failure": "越过前缀的请求成为封存的一部分"
+    },
+    {
+      "workflow_id": "seal",
+      "description": "写齐／缺段时应保持：封存后公开长度和摘要指向同一份文件",
+      "observable_failure": "封存了短文件或摘要来自不同字节"
+    },
+    {
+      "workflow_id": "ticket",
+      "description": "有效／跨过到期线时应保持：读票按身份和单调时限放行",
+      "observable_failure": "新读采用过期的身份许可"
+    },
+    {
+      "workflow_id": "window",
+      "description": "源撤名后仍有票／票已关闭时应保持：在持续有效票下按精确边界返回原槽字节",
+      "observable_failure": "同名替换从另一个身份取字节或回错长度"
+    },
+    {
+      "workflow_id": "close",
+      "description": "票已关闭／读流仍在途时应保持：已入场响应读完之前保留内容和读名额",
+      "observable_failure": "关闭资格直接终止在途字节"
+    },
+    {
+      "workflow_id": "retire",
+      "description": "撤名和同名重开时应保持：旧身份不能撤下新持有者",
+      "observable_failure": "把重开号写到旧槽或无意撤下新槽"
+    },
+    {
+      "workflow_id": "reap",
+      "description": "有持票障碍且后续可回收时应保持：每轮只尝试有界件数且允许跳过仍持有者",
+      "observable_failure": "占用未归还、回收了持票对象或越过当轮边界"
+    },
+    {
+      "workflow_id": "publish",
+      "description": "长读固定旧代且新请求进入后续代时应保持：现行上限用于新接纳，已经开始的流仍使用原参数",
+      "observable_failure": "以新块参数重解释旧流，或下一读仍看到旧代"
+    },
+    {
+      "workflow_id": "restore",
+      "description": "现行代次／过期代次时应保持：只根据现行代次恢复到一套已有参数并产生新代",
+      "observable_failure": "过时操作者盖掉新一轮值守决定"
+    },
+    {
+      "workflow_id": "abort",
+      "description": "部分进度已写但尚未封存时应保持：撤销后禁止继续写，实际文件移除前保留占额",
+      "observable_failure": "撤掉名字却允许追加，或者释放占额早于删除"
+    },
+    {
+      "workflow_id": "status",
+      "description": "有票的撤名对象与尚未封存对象同存时应保持：状态中每槽进度、占额和保留分别解释",
+      "observable_failure": "把可见名称的和当成全部占额"
+    },
+    {
+      "workflow_id": "process",
+      "description": "相同进程空闲／实际收发载荷时应保持：报告实际累计读和 CPU，同时区分页与卷观察",
+      "observable_failure": "把缓存命中解释成无读取或把卷余量解释成本服务保留"
+    },
+    {
+      "workflow_id": "events",
+      "description": "留存内／游标落在淘汰之前时应保持：按真实顺序返回仍存在的事件，保留缺口",
+      "observable_failure": "断档被解释为零拒绝或零离场"
+    },
+    {
+      "workflow_id": "receipts",
+      "description": "HTTP 结果被读取／被丢弃时应保持：服务可见进度以持久草稿中的已接受字节为界",
+      "observable_failure": "客户端重发把已有前缀覆盖"
+    },
+    {
+      "workflow_id": "reconnect",
+      "description": "接收完整／对端提前断开时应保持：读资格与每个连接的收尾独立",
+      "observable_failure": "连接中断让名额滞留或断开与完成不可区分"
+    }
+  ],
+  "prompt_anchors": [
+    {
+      "id": "1-reserve",
+      "task_type": "功能开发",
+      "capability_family": "占额与接纳",
+      "subject": "声明预留",
+      "state": "逻辑额度可用／待释放（可复用的新消费入口事实）",
+      "invariant": "确认后保留全部声明量",
+      "observable": "公开的数据或许可可供另一职责分辨：确认后保留全部声明量",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/reaper.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/reaper.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "reserve"
+    },
+    {
+      "id": "1-append",
+      "task_type": "功能开发",
+      "capability_family": "分段与封存",
+      "subject": "接纳偏移",
+      "state": "连续追加／跨越进度（可复用的新消费入口事实）",
+      "invariant": "成功写入介质后才可发布新版进度",
+      "observable": "公开的数据或许可可供另一职责分辨：成功写入介质后才可发布新版进度",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/transport/inputs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/transport/inputs.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "append"
+    },
+    {
+      "id": "1-seal",
+      "task_type": "功能开发",
+      "capability_family": "分段与封存",
+      "subject": "封槽摘要",
+      "state": "写齐／缺段（可复用的新消费入口事实）",
+      "invariant": "封存后公开长度和摘要指向同一份文件",
+      "observable": "公开的数据或许可可供另一职责分辨：封存后公开长度和摘要指向同一份文件",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "seal"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "seal"
+    },
+    {
+      "id": "1-ticket",
+      "task_type": "功能开发",
+      "capability_family": "票据与字节交付",
+      "subject": "读票期限",
+      "state": "有效／跨过到期线（可复用的新消费入口事实）",
+      "invariant": "读票按身份和单调时限放行",
+      "observable": "公开的数据或许可可供另一职责分辨：读票按身份和单调时限放行",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "ticket"
+      ],
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/control/status.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/tickets.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/control/status.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "ticket"
+    },
+    {
+      "id": "1-window",
+      "task_type": "功能开发",
+      "capability_family": "票据与字节交付",
+      "subject": "取读窗口",
+      "state": "源撤名后仍有票／票已关闭（可复用的新消费入口事实）",
+      "invariant": "在持续有效票下按精确边界返回原槽字节",
+      "observable": "公开的数据或许可可供另一职责分辨：在持续有效票下按精确边界返回原槽字节",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "window"
+      ],
+      "source_anchors": [
+        "cinderwell/store/windows.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/streams.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/windows.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/streams.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "window"
+    },
+    {
+      "id": "1-close",
+      "task_type": "功能开发",
+      "capability_family": "票据与字节交付",
+      "subject": "在途保留",
+      "state": "票已关闭／读流仍在途（可复用的新消费入口事实）",
+      "invariant": "已入场响应读完之前保留内容和读名额",
+      "observable": "公开的数据或许可可供另一职责分辨：已入场响应读完之前保留内容和读名额",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "close"
+      ],
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/store/reaper.py",
+        "cinderwell/transport/streams.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/tickets.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/store/reaper.py",
+          "cinderwell/transport/streams.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "close"
+    },
+    {
+      "id": "1-retire",
+      "task_type": "功能开发",
+      "capability_family": "撤名与容量回收",
+      "subject": "槽名归属",
+      "state": "撤名和同名重开（可复用的新消费入口事实）",
+      "invariant": "旧身份不能撤下新持有者",
+      "observable": "公开的数据或许可可供另一职责分辨：旧身份不能撤下新持有者",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "retire"
+      ],
+      "source_anchors": [
+        "cinderwell/service.py",
+        "cinderwell/store/names.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/service.py",
+          "cinderwell/store/names.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "retire"
+    },
+    {
+      "id": "1-reap",
+      "task_type": "功能开发",
+      "capability_family": "撤名与容量回收",
+      "subject": "回收队开销",
+      "state": "有持票障碍且后续可回收（可复用的新消费入口事实）",
+      "invariant": "每轮只尝试有界件数且允许跳过仍持有者",
+      "observable": "公开的数据或许可可供另一职责分辨：每轮只尝试有界件数且允许跳过仍持有者",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reap"
+      ],
+      "source_anchors": [
+        "cinderwell/store/reaper.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/control/generations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/reaper.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/control/generations.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "reap"
+    },
+    {
+      "id": "1-publish",
+      "task_type": "功能开发",
+      "capability_family": "版本化与恢复",
+      "subject": "读流版本",
+      "state": "长读固定旧代且新请求进入后续代（可复用的新消费入口事实）",
+      "invariant": "现行上限用于新接纳，已经开始的流仍使用原参数",
+      "observable": "公开的数据或许可可供另一职责分辨：现行上限用于新接纳，已经开始的流仍使用原参数",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/streams.py",
+        "cinderwell/store/credits.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/generations.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/streams.py",
+          "cinderwell/store/credits.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "publish"
+    },
+    {
+      "id": "1-restore",
+      "task_type": "功能开发",
+      "capability_family": "版本化与恢复",
+      "subject": "代次前置",
+      "state": "现行代次／过期代次（可复用的新消费入口事实）",
+      "invariant": "只根据现行代次恢复到一套已有参数并产生新代",
+      "observable": "公开的数据或许可可供另一职责分辨：只根据现行代次恢复到一套已有参数并产生新代",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "cinderwell/service.py",
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/service.py",
+          "cinderwell/control/generations.py",
+          "cinderwell/store/readers.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "restore"
+    },
+    {
+      "id": "1-abort",
+      "task_type": "功能开发",
+      "capability_family": "分段与封存",
+      "subject": "草稿退出",
+      "state": "部分进度已写但尚未封存（可复用的新消费入口事实）",
+      "invariant": "撤销后禁止继续写，实际文件移除前保留占额",
+      "observable": "公开的数据或许可可供另一职责分辨：撤销后禁止继续写，实际文件移除前保留占额",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "abort"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/service.py",
+        "cinderwell/store/reaper.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/service.py",
+          "cinderwell/store/reaper.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "abort"
+    },
+    {
+      "id": "1-status",
+      "task_type": "功能开发",
+      "capability_family": "占额与接纳",
+      "subject": "声明量观测",
+      "state": "有票的撤名对象与尚未封存对象同存（可复用的新消费入口事实）",
+      "invariant": "状态中每槽进度、占额和保留分别解释",
+      "observable": "公开的数据或许可可供另一职责分辨：状态中每槽进度、占额和保留分别解释",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "status"
+      ],
+      "source_anchors": [
+        "cinderwell/control/status.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/status.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "status"
+    },
+    {
+      "id": "1-process",
+      "task_type": "功能开发",
+      "capability_family": "运行态观测",
+      "subject": "进程 I/O 计数",
+      "state": "相同进程空闲／实际收发载荷（可复用的新消费入口事实）",
+      "invariant": "报告实际累计读和 CPU，同时区分页与卷观察",
+      "observable": "公开的数据或许可可供另一职责分辨：报告实际累计读和 CPU，同时区分页与卷观察",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "process"
+      ],
+      "source_anchors": [
+        "cinderwell/control/proc_sample.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/transport/observe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/proc_sample.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/transport/observe.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "process"
+    },
+    {
+      "id": "1-events",
+      "task_type": "功能开发",
+      "capability_family": "运行态观测",
+      "subject": "事件序号",
+      "state": "留存内／游标落在淘汰之前（可复用的新消费入口事实）",
+      "invariant": "按真实顺序返回仍存在的事件，保留缺口",
+      "observable": "公开的数据或许可可供另一职责分辨：按真实顺序返回仍存在的事件，保留缺口",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "events"
+      ],
+      "source_anchors": [
+        "cinderwell/control/journal.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/observe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/journal.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/observe.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "events"
+    },
+    {
+      "id": "1-receipts",
+      "task_type": "功能开发",
+      "capability_family": "分段与封存",
+      "subject": "请求确认边界",
+      "state": "HTTP 结果被读取／被丢弃（可复用的新消费入口事实）",
+      "invariant": "服务可见进度以持久草稿中的已接受字节为界",
+      "observable": "公开的数据或许可可供另一职责分辨：服务可见进度以持久草稿中的已接受字节为界",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipts"
+      ],
+      "source_anchors": [
+        "cinderwell/transport/responses.py",
+        "cinderwell/store/writers.py",
+        "cinderwell/control/status.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/transport/responses.py",
+          "cinderwell/store/writers.py",
+          "cinderwell/control/status.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "receipts"
+    },
+    {
+      "id": "1-reconnect",
+      "task_type": "功能开发",
+      "capability_family": "票据与字节交付",
+      "subject": "读流中止",
+      "state": "接收完整／对端提前断开（可复用的新消费入口事实）",
+      "invariant": "读资格与每个连接的收尾独立",
+      "observable": "公开的数据或许可可供另一职责分辨：读资格与每个连接的收尾独立",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "reconnect"
+      ],
+      "source_anchors": [
+        "cinderwell/transport/streams.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/transport/streams.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      },
+      "extension_seam_id": "reconnect"
+    },
+    {
+      "id": "3-reserve",
+      "task_type": "代码重构",
+      "capability_family": "占额与接纳",
+      "subject": "声明预留",
+      "state": "逻辑额度可用／待释放（职责交接所需的事实）",
+      "invariant": "确认后保留全部声明量",
+      "observable": "跨职责必须保持：容量归还后才允许接续工作",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/reaper.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/reaper.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-append",
+      "task_type": "代码重构",
+      "capability_family": "分段与封存",
+      "subject": "接纳偏移",
+      "state": "连续追加／跨越进度（职责交接所需的事实）",
+      "invariant": "成功写入介质后才可发布新版进度",
+      "observable": "跨职责必须保持：保留前缀且允许完整上传继续",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/transport/inputs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/transport/inputs.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-seal",
+      "task_type": "代码重构",
+      "capability_family": "分段与封存",
+      "subject": "封槽摘要",
+      "state": "写齐／缺段（职责交接所需的事实）",
+      "invariant": "封存后公开长度和摘要指向同一份文件",
+      "observable": "跨职责必须保持：完整写入前保持对下载方不可见",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "seal"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-ticket",
+      "task_type": "代码重构",
+      "capability_family": "票据与字节交付",
+      "subject": "读票期限",
+      "state": "有效／跨过到期线（职责交接所需的事实）",
+      "invariant": "读票按身份和单调时限放行",
+      "observable": "跨职责必须保持：同名变化与到期前签发结果独立",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "ticket"
+      ],
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/control/status.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/tickets.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/control/status.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-window",
+      "task_type": "代码重构",
+      "capability_family": "票据与字节交付",
+      "subject": "取读窗口",
+      "state": "源撤名后仍有票／票已关闭（职责交接所需的事实）",
+      "invariant": "在持续有效票下按精确边界返回原槽字节",
+      "observable": "跨职责必须保持：窗口和消费身份独立且可对照",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "window"
+      ],
+      "source_anchors": [
+        "cinderwell/store/windows.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/streams.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/windows.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/streams.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-close",
+      "task_type": "代码重构",
+      "capability_family": "票据与字节交付",
+      "subject": "在途保留",
+      "state": "票已关闭／读流仍在途（职责交接所需的事实）",
+      "invariant": "已入场响应读完之前保留内容和读名额",
+      "observable": "跨职责必须保持：读消费完成后才可释放文件",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "close"
+      ],
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/store/reaper.py",
+        "cinderwell/transport/streams.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/tickets.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/store/reaper.py",
+          "cinderwell/transport/streams.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-retire",
+      "task_type": "代码重构",
+      "capability_family": "撤名与容量回收",
+      "subject": "槽名归属",
+      "state": "撤名和同名重开（职责交接所需的事实）",
+      "invariant": "旧身份不能撤下新持有者",
+      "observable": "跨职责必须保持：多重旧引用保持各自身份",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "retire"
+      ],
+      "source_anchors": [
+        "cinderwell/service.py",
+        "cinderwell/store/names.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/service.py",
+          "cinderwell/store/names.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-reap",
+      "task_type": "代码重构",
+      "capability_family": "撤名与容量回收",
+      "subject": "回收队开销",
+      "state": "有持票障碍且后续可回收（职责交接所需的事实）",
+      "invariant": "每轮只尝试有界件数且允许跳过仍持有者",
+      "observable": "跨职责必须保持：同一回收流维护前台可消费的数据",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reap"
+      ],
+      "source_anchors": [
+        "cinderwell/store/reaper.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/control/generations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/reaper.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/control/generations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-publish",
+      "task_type": "代码重构",
+      "capability_family": "版本化与恢复",
+      "subject": "读流版本",
+      "state": "长读固定旧代且新请求进入后续代（职责交接所需的事实）",
+      "invariant": "现行上限用于新接纳，已经开始的流仍使用原参数",
+      "observable": "跨职责必须保持：读取准入受现行资源压力约束",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/streams.py",
+        "cinderwell/store/credits.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/generations.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/streams.py",
+          "cinderwell/store/credits.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-restore",
+      "task_type": "代码重构",
+      "capability_family": "版本化与恢复",
+      "subject": "代次前置",
+      "state": "现行代次／过期代次（职责交接所需的事实）",
+      "invariant": "只根据现行代次恢复到一套已有参数并产生新代",
+      "observable": "跨职责必须保持：恢复时继续区分旧流和新流",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "cinderwell/service.py",
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/service.py",
+          "cinderwell/control/generations.py",
+          "cinderwell/store/readers.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-abort",
+      "task_type": "代码重构",
+      "capability_family": "分段与封存",
+      "subject": "草稿退出",
+      "state": "部分进度已写但尚未封存（职责交接所需的事实）",
+      "invariant": "撤销后禁止继续写，实际文件移除前保留占额",
+      "observable": "跨职责必须保持：重开名字仍需要新身份和实际占额",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "abort"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/service.py",
+        "cinderwell/store/reaper.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/service.py",
+          "cinderwell/store/reaper.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-status",
+      "task_type": "代码重构",
+      "capability_family": "占额与接纳",
+      "subject": "声明量观测",
+      "state": "有票的撤名对象与尚未封存对象同存（职责交接所需的事实）",
+      "invariant": "状态中每槽进度、占额和保留分别解释",
+      "observable": "跨职责必须保持：场景切换后通过接纳回执核对资源可用性",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "status"
+      ],
+      "source_anchors": [
+        "cinderwell/control/status.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/status.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-process",
+      "task_type": "代码重构",
+      "capability_family": "运行态观测",
+      "subject": "进程 I/O 计数",
+      "state": "相同进程空闲／实际收发载荷（职责交接所需的事实）",
+      "invariant": "报告实际累计读和 CPU，同时区分页与卷观察",
+      "observable": "跨职责必须保持：用相同 PID 下增量限定观测口径",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "process"
+      ],
+      "source_anchors": [
+        "cinderwell/control/proc_sample.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/transport/observe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/proc_sample.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/transport/observe.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-events",
+      "task_type": "代码重构",
+      "capability_family": "运行态观测",
+      "subject": "事件序号",
+      "state": "留存内／游标落在淘汰之前（职责交接所需的事实）",
+      "invariant": "按真实顺序返回仍存在的事件，保留缺口",
+      "observable": "跨职责必须保持：对照连续事件和独立客户端证明覆盖",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "events"
+      ],
+      "source_anchors": [
+        "cinderwell/control/journal.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/observe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/journal.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/observe.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-receipts",
+      "task_type": "代码重构",
+      "capability_family": "分段与封存",
+      "subject": "请求确认边界",
+      "state": "HTTP 结果被读取／被丢弃（职责交接所需的事实）",
+      "invariant": "服务可见进度以持久草稿中的已接受字节为界",
+      "observable": "跨职责必须保持：确认失败之后客户端仍能完成剩余段",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipts"
+      ],
+      "source_anchors": [
+        "cinderwell/transport/responses.py",
+        "cinderwell/store/writers.py",
+        "cinderwell/control/status.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/transport/responses.py",
+          "cinderwell/store/writers.py",
+          "cinderwell/control/status.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "3-reconnect",
+      "task_type": "代码重构",
+      "capability_family": "票据与字节交付",
+      "subject": "读流中止",
+      "state": "接收完整／对端提前断开（职责交接所需的事实）",
+      "invariant": "读资格与每个连接的收尾独立",
+      "observable": "跨职责必须保持：相同读票下一次重读不改旧观察代次",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "reconnect"
+      ],
+      "source_anchors": [
+        "cinderwell/transport/streams.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/transport/streams.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-reserve",
+      "task_type": "功能优化",
+      "capability_family": "占额与接纳",
+      "subject": "声明预留",
+      "state": "逻辑额度可用／待释放（既有动作里已经发生的边界）",
+      "invariant": "确认后保留全部声明量",
+      "observable": "现行用户可观察到：返回草稿身份或拒绝码",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/reaper.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/reaper.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-append",
+      "task_type": "功能优化",
+      "capability_family": "分段与封存",
+      "subject": "接纳偏移",
+      "state": "连续追加／跨越进度（既有动作里已经发生的边界）",
+      "invariant": "成功写入介质后才可发布新版进度",
+      "observable": "现行用户可观察到：返回更新后的字节进度",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/transport/inputs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/transport/inputs.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-seal",
+      "task_type": "功能优化",
+      "capability_family": "分段与封存",
+      "subject": "封槽摘要",
+      "state": "写齐／缺段（既有动作里已经发生的边界）",
+      "invariant": "封存后公开长度和摘要指向同一份文件",
+      "observable": "现行用户可观察到：签出的读票摘要和接收字节一致",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "seal"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-ticket",
+      "task_type": "功能优化",
+      "capability_family": "票据与字节交付",
+      "subject": "读票期限",
+      "state": "有效／跨过到期线（既有动作里已经发生的边界）",
+      "invariant": "读票按身份和单调时限放行",
+      "observable": "现行用户可观察到：到期和有效票公开响应不同",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "ticket"
+      ],
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/control/status.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/tickets.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/control/status.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-window",
+      "task_type": "功能优化",
+      "capability_family": "票据与字节交付",
+      "subject": "取读窗口",
+      "state": "源撤名后仍有票／票已关闭（既有动作里已经发生的边界）",
+      "invariant": "在持续有效票下按精确边界返回原槽字节",
+      "observable": "现行用户可观察到：客户端收到窗口与准确的字节序列",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "window"
+      ],
+      "source_anchors": [
+        "cinderwell/store/windows.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/streams.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/windows.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/streams.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-close",
+      "task_type": "功能优化",
+      "capability_family": "票据与字节交付",
+      "subject": "在途保留",
+      "state": "票已关闭／读流仍在途（既有动作里已经发生的边界）",
+      "invariant": "已入场响应读完之前保留内容和读名额",
+      "observable": "现行用户可观察到：旧读取完整、再使用原票被拒绝",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "close"
+      ],
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/store/reaper.py",
+        "cinderwell/transport/streams.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/tickets.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/store/reaper.py",
+          "cinderwell/transport/streams.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-retire",
+      "task_type": "功能优化",
+      "capability_family": "撤名与容量回收",
+      "subject": "槽名归属",
+      "state": "撤名和同名重开（既有动作里已经发生的边界）",
+      "invariant": "旧身份不能撤下新持有者",
+      "observable": "现行用户可观察到：旧读得到旧版，按槽名签新票才见新版",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "retire"
+      ],
+      "source_anchors": [
+        "cinderwell/service.py",
+        "cinderwell/store/names.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/service.py",
+          "cinderwell/store/names.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-reap",
+      "task_type": "功能优化",
+      "capability_family": "撤名与容量回收",
+      "subject": "回收队开销",
+      "state": "有持票障碍且后续可回收（既有动作里已经发生的边界）",
+      "invariant": "每轮只尝试有界件数且允许跳过仍持有者",
+      "observable": "现行用户可观察到：回收回执和余量共同改变后续接纳",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reap"
+      ],
+      "source_anchors": [
+        "cinderwell/store/reaper.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/control/generations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/reaper.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/control/generations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-publish",
+      "task_type": "功能优化",
+      "capability_family": "版本化与恢复",
+      "subject": "读流版本",
+      "state": "长读固定旧代且新请求进入后续代（既有动作里已经发生的边界）",
+      "invariant": "现行上限用于新接纳，已经开始的流仍使用原参数",
+      "observable": "现行用户可观察到：响应头代次区分前后读流",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/streams.py",
+        "cinderwell/store/credits.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/generations.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/streams.py",
+          "cinderwell/store/credits.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-restore",
+      "task_type": "功能优化",
+      "capability_family": "版本化与恢复",
+      "subject": "代次前置",
+      "state": "现行代次／过期代次（既有动作里已经发生的边界）",
+      "invariant": "只根据现行代次恢复到一套已有参数并产生新代",
+      "observable": "现行用户可观察到：过期 409 和成功新代均能从外部确认",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "cinderwell/service.py",
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/service.py",
+          "cinderwell/control/generations.py",
+          "cinderwell/store/readers.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-abort",
+      "task_type": "功能优化",
+      "capability_family": "分段与封存",
+      "subject": "草稿退出",
+      "state": "部分进度已写但尚未封存（既有动作里已经发生的边界）",
+      "invariant": "撤销后禁止继续写，实际文件移除前保留占额",
+      "observable": "现行用户可观察到：无效草稿响应与回收前后占额可区分",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "abort"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/service.py",
+        "cinderwell/store/reaper.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/service.py",
+          "cinderwell/store/reaper.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-status",
+      "task_type": "功能优化",
+      "capability_family": "占额与接纳",
+      "subject": "声明量观测",
+      "state": "有票的撤名对象与尚未封存对象同存（既有动作里已经发生的边界）",
+      "invariant": "状态中每槽进度、占额和保留分别解释",
+      "observable": "现行用户可观察到：仍保留的字节和票据均能观察",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "status"
+      ],
+      "source_anchors": [
+        "cinderwell/control/status.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/status.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-process",
+      "task_type": "功能优化",
+      "capability_family": "运行态观测",
+      "subject": "进程 I/O 计数",
+      "state": "相同进程空闲／实际收发载荷（既有动作里已经发生的边界）",
+      "invariant": "报告实际累计读和 CPU，同时区分页与卷观察",
+      "observable": "现行用户可观察到：前后进程一致但 rchar 随负荷不同",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "process"
+      ],
+      "source_anchors": [
+        "cinderwell/control/proc_sample.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/transport/observe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/proc_sample.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/transport/observe.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-events",
+      "task_type": "功能优化",
+      "capability_family": "运行态观测",
+      "subject": "事件序号",
+      "state": "留存内／游标落在淘汰之前（既有动作里已经发生的边界）",
+      "invariant": "按真实顺序返回仍存在的事件，保留缺口",
+      "observable": "现行用户可观察到：游标过旧时显式标为缺口",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "events"
+      ],
+      "source_anchors": [
+        "cinderwell/control/journal.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/observe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/journal.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/observe.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-receipts",
+      "task_type": "功能优化",
+      "capability_family": "分段与封存",
+      "subject": "请求确认边界",
+      "state": "HTTP 结果被读取／被丢弃（既有动作里已经发生的边界）",
+      "invariant": "服务可见进度以持久草稿中的已接受字节为界",
+      "observable": "现行用户可观察到：两种客户端观测都不能改变服务所见进度",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipts"
+      ],
+      "source_anchors": [
+        "cinderwell/transport/responses.py",
+        "cinderwell/store/writers.py",
+        "cinderwell/control/status.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/transport/responses.py",
+          "cinderwell/store/writers.py",
+          "cinderwell/control/status.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "2-reconnect",
+      "task_type": "功能优化",
+      "capability_family": "票据与字节交付",
+      "subject": "读流中止",
+      "state": "接收完整／对端提前断开（既有动作里已经发生的边界）",
+      "invariant": "读资格与每个连接的收尾独立",
+      "observable": "现行用户可观察到：连接关闭后名额归还且同票有效字节保持",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "reconnect"
+      ],
+      "source_anchors": [
+        "cinderwell/transport/streams.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/transport/streams.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "6-ticket",
+      "task_type": "质量保障",
+      "capability_family": "票据与字节交付",
+      "subject": "读票期限",
+      "state": "有效／跨过到期线（可自动核算的结果）",
+      "invariant": "读票按身份和单调时限放行",
+      "observable": "可核对：到期和有效票公开响应不同",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "ticket"
+      ],
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/control/status.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/tickets.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/control/status.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "6-close",
+      "task_type": "质量保障",
+      "capability_family": "票据与字节交付",
+      "subject": "在途保留",
+      "state": "票已关闭／读流仍在途（可自动核算的结果）",
+      "invariant": "已入场响应读完之前保留内容和读名额",
+      "observable": "可核对：旧读取完整、再使用原票被拒绝",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "close"
+      ],
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/store/reaper.py",
+        "cinderwell/transport/streams.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/tickets.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/store/reaper.py",
+          "cinderwell/transport/streams.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "6-reconnect",
+      "task_type": "质量保障",
+      "capability_family": "票据与字节交付",
+      "subject": "读流中止",
+      "state": "接收完整／对端提前断开（可自动核算的结果）",
+      "invariant": "读资格与每个连接的收尾独立",
+      "observable": "可核对：连接关闭后名额归还且同票有效字节保持",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "reconnect"
+      ],
+      "source_anchors": [
+        "cinderwell/transport/streams.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/transport/streams.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "7-status",
+      "task_type": "项目维护",
+      "capability_family": "占额与接纳",
+      "subject": "声明量观测",
+      "state": "有票的撤名对象与尚未封存对象同存（公开使用边界）",
+      "invariant": "状态中每槽进度、占额和保留分别解释",
+      "observable": "值守交接观察：仍保留的字节和票据均能观察",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "status"
+      ],
+      "source_anchors": [
+        "cinderwell/control/status.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/status.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "7-restore",
+      "task_type": "项目维护",
+      "capability_family": "版本化与恢复",
+      "subject": "代次前置",
+      "state": "现行代次／过期代次（公开使用边界）",
+      "invariant": "只根据现行代次恢复到一套已有参数并产生新代",
+      "observable": "值守交接观察：过期 409 和成功新代均能从外部确认",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "cinderwell/service.py",
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/service.py",
+          "cinderwell/control/generations.py",
+          "cinderwell/store/readers.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "7-events",
+      "task_type": "项目维护",
+      "capability_family": "运行态观测",
+      "subject": "事件序号",
+      "state": "留存内／游标落在淘汰之前（公开使用边界）",
+      "invariant": "按真实顺序返回仍存在的事件，保留缺口",
+      "observable": "值守交接观察：游标过旧时显式标为缺口",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "events"
+      ],
+      "source_anchors": [
+        "cinderwell/control/journal.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/observe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/journal.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/observe.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-reserve",
+      "task_type": "技术讨论",
+      "capability_family": "占额与接纳",
+      "subject": "声明预留",
+      "state": "逻辑额度可用／待释放（决策所需的证据条件）",
+      "invariant": "确认后保留全部声明量",
+      "observable": "两种工况能以运行行为区别：待回收槽仍占额时直接授予后续槽，会超出当前上限",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/reaper.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/reaper.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-append",
+      "task_type": "技术讨论",
+      "capability_family": "分段与封存",
+      "subject": "接纳偏移",
+      "state": "连续追加／跨越进度（决策所需的证据条件）",
+      "invariant": "成功写入介质后才可发布新版进度",
+      "observable": "两种工况能以运行行为区别：越过前缀的请求成为封存的一部分",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/transport/inputs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/transport/inputs.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-seal",
+      "task_type": "技术讨论",
+      "capability_family": "分段与封存",
+      "subject": "封槽摘要",
+      "state": "写齐／缺段（决策所需的证据条件）",
+      "invariant": "封存后公开长度和摘要指向同一份文件",
+      "observable": "两种工况能以运行行为区别：封存了短文件或摘要来自不同字节",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "seal"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-ticket",
+      "task_type": "技术讨论",
+      "capability_family": "票据与字节交付",
+      "subject": "读票期限",
+      "state": "有效／跨过到期线（决策所需的证据条件）",
+      "invariant": "读票按身份和单调时限放行",
+      "observable": "两种工况能以运行行为区别：新读采用过期的身份许可",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "ticket"
+      ],
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/control/status.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/tickets.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/control/status.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-window",
+      "task_type": "技术讨论",
+      "capability_family": "票据与字节交付",
+      "subject": "取读窗口",
+      "state": "源撤名后仍有票／票已关闭（决策所需的证据条件）",
+      "invariant": "在持续有效票下按精确边界返回原槽字节",
+      "observable": "两种工况能以运行行为区别：同名替换从另一个身份取字节或回错长度",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "window"
+      ],
+      "source_anchors": [
+        "cinderwell/store/windows.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/streams.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/windows.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/streams.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-close",
+      "task_type": "技术讨论",
+      "capability_family": "票据与字节交付",
+      "subject": "在途保留",
+      "state": "票已关闭／读流仍在途（决策所需的证据条件）",
+      "invariant": "已入场响应读完之前保留内容和读名额",
+      "observable": "两种工况能以运行行为区别：关闭资格直接终止在途字节",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "close"
+      ],
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/store/reaper.py",
+        "cinderwell/transport/streams.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/tickets.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/store/reaper.py",
+          "cinderwell/transport/streams.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-retire",
+      "task_type": "技术讨论",
+      "capability_family": "撤名与容量回收",
+      "subject": "槽名归属",
+      "state": "撤名和同名重开（决策所需的证据条件）",
+      "invariant": "旧身份不能撤下新持有者",
+      "observable": "两种工况能以运行行为区别：把重开号写到旧槽或无意撤下新槽",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "retire"
+      ],
+      "source_anchors": [
+        "cinderwell/service.py",
+        "cinderwell/store/names.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/service.py",
+          "cinderwell/store/names.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-reap",
+      "task_type": "技术讨论",
+      "capability_family": "撤名与容量回收",
+      "subject": "回收队开销",
+      "state": "有持票障碍且后续可回收（决策所需的证据条件）",
+      "invariant": "每轮只尝试有界件数且允许跳过仍持有者",
+      "observable": "两种工况能以运行行为区别：占用未归还、回收了持票对象或越过当轮边界",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reap"
+      ],
+      "source_anchors": [
+        "cinderwell/store/reaper.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/control/generations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/reaper.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/control/generations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-publish",
+      "task_type": "技术讨论",
+      "capability_family": "版本化与恢复",
+      "subject": "读流版本",
+      "state": "长读固定旧代且新请求进入后续代（决策所需的证据条件）",
+      "invariant": "现行上限用于新接纳，已经开始的流仍使用原参数",
+      "observable": "两种工况能以运行行为区别：以新块参数重解释旧流，或下一读仍看到旧代",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/streams.py",
+        "cinderwell/store/credits.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/generations.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/streams.py",
+          "cinderwell/store/credits.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-restore",
+      "task_type": "技术讨论",
+      "capability_family": "版本化与恢复",
+      "subject": "代次前置",
+      "state": "现行代次／过期代次（决策所需的证据条件）",
+      "invariant": "只根据现行代次恢复到一套已有参数并产生新代",
+      "observable": "两种工况能以运行行为区别：过时操作者盖掉新一轮值守决定",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "cinderwell/service.py",
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/service.py",
+          "cinderwell/control/generations.py",
+          "cinderwell/store/readers.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-abort",
+      "task_type": "技术讨论",
+      "capability_family": "分段与封存",
+      "subject": "草稿退出",
+      "state": "部分进度已写但尚未封存（决策所需的证据条件）",
+      "invariant": "撤销后禁止继续写，实际文件移除前保留占额",
+      "observable": "两种工况能以运行行为区别：撤掉名字却允许追加，或者释放占额早于删除",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "abort"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/service.py",
+        "cinderwell/store/reaper.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/service.py",
+          "cinderwell/store/reaper.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-status",
+      "task_type": "技术讨论",
+      "capability_family": "占额与接纳",
+      "subject": "声明量观测",
+      "state": "有票的撤名对象与尚未封存对象同存（决策所需的证据条件）",
+      "invariant": "状态中每槽进度、占额和保留分别解释",
+      "observable": "两种工况能以运行行为区别：把可见名称的和当成全部占额",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "status"
+      ],
+      "source_anchors": [
+        "cinderwell/control/status.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/status.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-process",
+      "task_type": "技术讨论",
+      "capability_family": "运行态观测",
+      "subject": "进程 I/O 计数",
+      "state": "相同进程空闲／实际收发载荷（决策所需的证据条件）",
+      "invariant": "报告实际累计读和 CPU，同时区分页与卷观察",
+      "observable": "两种工况能以运行行为区别：把缓存命中解释成无读取或把卷余量解释成本服务保留",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "process"
+      ],
+      "source_anchors": [
+        "cinderwell/control/proc_sample.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/transport/observe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/proc_sample.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/transport/observe.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-events",
+      "task_type": "技术讨论",
+      "capability_family": "运行态观测",
+      "subject": "事件序号",
+      "state": "留存内／游标落在淘汰之前（决策所需的证据条件）",
+      "invariant": "按真实顺序返回仍存在的事件，保留缺口",
+      "observable": "两种工况能以运行行为区别：断档被解释为零拒绝或零离场",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "events"
+      ],
+      "source_anchors": [
+        "cinderwell/control/journal.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/observe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/journal.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/observe.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-receipts",
+      "task_type": "技术讨论",
+      "capability_family": "分段与封存",
+      "subject": "请求确认边界",
+      "state": "HTTP 结果被读取／被丢弃（决策所需的证据条件）",
+      "invariant": "服务可见进度以持久草稿中的已接受字节为界",
+      "observable": "两种工况能以运行行为区别：客户端重发把已有前缀覆盖",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipts"
+      ],
+      "source_anchors": [
+        "cinderwell/transport/responses.py",
+        "cinderwell/store/writers.py",
+        "cinderwell/control/status.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/transport/responses.py",
+          "cinderwell/store/writers.py",
+          "cinderwell/control/status.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "5-reconnect",
+      "task_type": "技术讨论",
+      "capability_family": "票据与字节交付",
+      "subject": "读流中止",
+      "state": "接收完整／对端提前断开（决策所需的证据条件）",
+      "invariant": "读资格与每个连接的收尾独立",
+      "observable": "两种工况能以运行行为区别：连接中断让名额滞留或断开与完成不可区分",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "reconnect"
+      ],
+      "source_anchors": [
+        "cinderwell/transport/streams.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/transport/streams.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "8-reserve",
+      "task_type": "问题排查与诊断",
+      "capability_family": "占额与接纳",
+      "subject": "声明预留",
+      "state": "逻辑额度可用／待释放（候选原因的可区分条件）",
+      "invariant": "确认后保留全部声明量",
+      "observable": "同场景可追到：返回草稿身份或拒绝码",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/reaper.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/reaper.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "8-status",
+      "task_type": "问题排查与诊断",
+      "capability_family": "占额与接纳",
+      "subject": "声明量观测",
+      "state": "有票的撤名对象与尚未封存对象同存（候选原因的可区分条件）",
+      "invariant": "状态中每槽进度、占额和保留分别解释",
+      "observable": "同场景可追到：仍保留的字节和票据均能观察",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "status"
+      ],
+      "source_anchors": [
+        "cinderwell/control/status.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/status.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "8-reap",
+      "task_type": "问题排查与诊断",
+      "capability_family": "撤名与容量回收",
+      "subject": "回收队开销",
+      "state": "有持票障碍且后续可回收（候选原因的可区分条件）",
+      "invariant": "每轮只尝试有界件数且允许跳过仍持有者",
+      "observable": "同场景可追到：回收回执和余量共同改变后续接纳",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reap"
+      ],
+      "source_anchors": [
+        "cinderwell/store/reaper.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/control/generations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/reaper.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/control/generations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-reserve",
+      "task_type": "部署运维",
+      "capability_family": "占额与接纳",
+      "subject": "声明预留",
+      "state": "逻辑额度可用／待释放（值守窗口实测）",
+      "invariant": "确认后保留全部声明量",
+      "observable": "验收探针在同一实例观察：返回草稿身份或拒绝码；工况为 逻辑额度可用／待释放",
+      "primary_mechanism": "policy_rules",
+      "workflow_ids": [
+        "reserve"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/reaper.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/reaper.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-append",
+      "task_type": "部署运维",
+      "capability_family": "分段与封存",
+      "subject": "接纳偏移",
+      "state": "连续追加／跨越进度（值守窗口实测）",
+      "invariant": "成功写入介质后才可发布新版进度",
+      "observable": "验收探针在同一实例观察：返回更新后的字节进度；工况为 连续追加／跨越进度",
+      "primary_mechanism": "batch_transaction",
+      "workflow_ids": [
+        "append"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/transport/inputs.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/transport/inputs.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-seal",
+      "task_type": "部署运维",
+      "capability_family": "分段与封存",
+      "subject": "封槽摘要",
+      "state": "写齐／缺段（值守窗口实测）",
+      "invariant": "封存后公开长度和摘要指向同一份文件",
+      "observable": "验收探针在同一实例观察：签出的读票摘要和接收字节一致；工况为 写齐／缺段",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "seal"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-ticket",
+      "task_type": "部署运维",
+      "capability_family": "票据与字节交付",
+      "subject": "读票期限",
+      "state": "有效／跨过到期线（值守窗口实测）",
+      "invariant": "读票按身份和单调时限放行",
+      "observable": "验收探针在同一实例观察：到期和有效票公开响应不同；工况为 有效／跨过到期线",
+      "primary_mechanism": "time_semantics",
+      "workflow_ids": [
+        "ticket"
+      ],
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/control/status.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/tickets.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/control/status.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-window",
+      "task_type": "部署运维",
+      "capability_family": "票据与字节交付",
+      "subject": "取读窗口",
+      "state": "源撤名后仍有票／票已关闭（值守窗口实测）",
+      "invariant": "在持续有效票下按精确边界返回原槽字节",
+      "observable": "验收探针在同一实例观察：客户端收到窗口与准确的字节序列；工况为 源撤名后仍有票／票已关闭",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "window"
+      ],
+      "source_anchors": [
+        "cinderwell/store/windows.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/streams.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/windows.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/streams.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-close",
+      "task_type": "部署运维",
+      "capability_family": "票据与字节交付",
+      "subject": "在途保留",
+      "state": "票已关闭／读流仍在途（值守窗口实测）",
+      "invariant": "已入场响应读完之前保留内容和读名额",
+      "observable": "验收探针在同一实例观察：旧读取完整、再使用原票被拒绝；工况为 票已关闭／读流仍在途",
+      "primary_mechanism": "concurrency",
+      "workflow_ids": [
+        "close"
+      ],
+      "source_anchors": [
+        "cinderwell/store/tickets.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/store/reaper.py",
+        "cinderwell/transport/streams.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/tickets.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/store/reaper.py",
+          "cinderwell/transport/streams.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-retire",
+      "task_type": "部署运维",
+      "capability_family": "撤名与容量回收",
+      "subject": "槽名归属",
+      "state": "撤名和同名重开（值守窗口实测）",
+      "invariant": "旧身份不能撤下新持有者",
+      "observable": "验收探针在同一实例观察：旧读得到旧版，按槽名签新票才见新版；工况为 撤名和同名重开",
+      "primary_mechanism": "lineage",
+      "workflow_ids": [
+        "retire"
+      ],
+      "source_anchors": [
+        "cinderwell/service.py",
+        "cinderwell/store/names.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/service.py",
+          "cinderwell/store/names.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-reap",
+      "task_type": "部署运维",
+      "capability_family": "撤名与容量回收",
+      "subject": "回收队开销",
+      "state": "有持票障碍且后续可回收（值守窗口实测）",
+      "invariant": "每轮只尝试有界件数且允许跳过仍持有者",
+      "observable": "验收探针在同一实例观察：回收回执和余量共同改变后续接纳；工况为 有持票障碍且后续可回收",
+      "primary_mechanism": "resource_lifecycle",
+      "workflow_ids": [
+        "reap"
+      ],
+      "source_anchors": [
+        "cinderwell/store/reaper.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/control/generations.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/reaper.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/control/generations.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-publish",
+      "task_type": "部署运维",
+      "capability_family": "版本化与恢复",
+      "subject": "读流版本",
+      "state": "长读固定旧代且新请求进入后续代（值守窗口实测）",
+      "invariant": "现行上限用于新接纳，已经开始的流仍使用原参数",
+      "observable": "验收探针在同一实例观察：响应头代次区分前后读流；工况为 长读固定旧代且新请求进入后续代",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "publish"
+      ],
+      "source_anchors": [
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/streams.py",
+        "cinderwell/store/credits.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/generations.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/streams.py",
+          "cinderwell/store/credits.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-restore",
+      "task_type": "部署运维",
+      "capability_family": "版本化与恢复",
+      "subject": "代次前置",
+      "state": "现行代次／过期代次（值守窗口实测）",
+      "invariant": "只根据现行代次恢复到一套已有参数并产生新代",
+      "observable": "验收探针在同一实例观察：过期 409 和成功新代均能从外部确认；工况为 现行代次／过期代次",
+      "primary_mechanism": "recovery_rollback",
+      "workflow_ids": [
+        "restore"
+      ],
+      "source_anchors": [
+        "cinderwell/service.py",
+        "cinderwell/control/generations.py",
+        "cinderwell/store/readers.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/service.py",
+          "cinderwell/control/generations.py",
+          "cinderwell/store/readers.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-abort",
+      "task_type": "部署运维",
+      "capability_family": "分段与封存",
+      "subject": "草稿退出",
+      "state": "部分进度已写但尚未封存（值守窗口实测）",
+      "invariant": "撤销后禁止继续写，实际文件移除前保留占额",
+      "observable": "验收探针在同一实例观察：无效草稿响应与回收前后占额可区分；工况为 部分进度已写但尚未封存",
+      "primary_mechanism": "state_machine",
+      "workflow_ids": [
+        "abort"
+      ],
+      "source_anchors": [
+        "cinderwell/store/writers.py",
+        "cinderwell/service.py",
+        "cinderwell/store/reaper.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/store/writers.py",
+          "cinderwell/service.py",
+          "cinderwell/store/reaper.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-status",
+      "task_type": "部署运维",
+      "capability_family": "占额与接纳",
+      "subject": "声明量观测",
+      "state": "有票的撤名对象与尚未封存对象同存（值守窗口实测）",
+      "invariant": "状态中每槽进度、占额和保留分别解释",
+      "observable": "验收探针在同一实例观察：仍保留的字节和票据均能观察；工况为 有票的撤名对象与尚未封存对象同存",
+      "primary_mechanism": "capacity",
+      "workflow_ids": [
+        "status"
+      ],
+      "source_anchors": [
+        "cinderwell/control/status.py",
+        "cinderwell/store/credits.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/status.py",
+          "cinderwell/store/credits.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-process",
+      "task_type": "部署运维",
+      "capability_family": "运行态观测",
+      "subject": "进程 I/O 计数",
+      "state": "相同进程空闲／实际收发载荷（值守窗口实测）",
+      "invariant": "报告实际累计读和 CPU，同时区分页与卷观察",
+      "observable": "验收探针在同一实例观察：前后进程一致但 rchar 随负荷不同；工况为 相同进程空闲／实际收发载荷",
+      "primary_mechanism": "snapshot_consistency",
+      "workflow_ids": [
+        "process"
+      ],
+      "source_anchors": [
+        "cinderwell/control/proc_sample.py",
+        "cinderwell/store/volume.py",
+        "cinderwell/transport/observe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/proc_sample.py",
+          "cinderwell/store/volume.py",
+          "cinderwell/transport/observe.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-events",
+      "task_type": "部署运维",
+      "capability_family": "运行态观测",
+      "subject": "事件序号",
+      "state": "留存内／游标落在淘汰之前（值守窗口实测）",
+      "invariant": "按真实顺序返回仍存在的事件，保留缺口",
+      "observable": "验收探针在同一实例观察：游标过旧时显式标为缺口；工况为 留存内／游标落在淘汰之前",
+      "primary_mechanism": "versioning_audit",
+      "workflow_ids": [
+        "events"
+      ],
+      "source_anchors": [
+        "cinderwell/control/journal.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/transport/observe.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/control/journal.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/transport/observe.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-receipts",
+      "task_type": "部署运维",
+      "capability_family": "分段与封存",
+      "subject": "请求确认边界",
+      "state": "HTTP 结果被读取／被丢弃（值守窗口实测）",
+      "invariant": "服务可见进度以持久草稿中的已接受字节为界",
+      "observable": "验收探针在同一实例观察：两种客户端观测都不能改变服务所见进度；工况为 HTTP 结果被读取／被丢弃",
+      "primary_mechanism": "idempotency",
+      "workflow_ids": [
+        "receipts"
+      ],
+      "source_anchors": [
+        "cinderwell/transport/responses.py",
+        "cinderwell/store/writers.py",
+        "cinderwell/control/status.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/transport/responses.py",
+          "cinderwell/store/writers.py",
+          "cinderwell/control/status.py"
+        ],
+        "functions": []
+      }
+    },
+    {
+      "id": "4-reconnect",
+      "task_type": "部署运维",
+      "capability_family": "票据与字节交付",
+      "subject": "读流中止",
+      "state": "接收完整／对端提前断开（值守窗口实测）",
+      "invariant": "读资格与每个连接的收尾独立",
+      "observable": "验收探针在同一实例观察：连接关闭后名额归还且同票有效字节保持；工况为 接收完整／对端提前断开",
+      "primary_mechanism": "error_propagation",
+      "workflow_ids": [
+        "reconnect"
+      ],
+      "source_anchors": [
+        "cinderwell/transport/streams.py",
+        "cinderwell/store/readers.py",
+        "cinderwell/store/tickets.py"
+      ],
+      "existing_touch_points": {
+        "files": [
+          "cinderwell/transport/streams.py",
+          "cinderwell/store/readers.py",
+          "cinderwell/store/tickets.py"
+        ],
+        "functions": []
+      }
+    }
+  ]
+}

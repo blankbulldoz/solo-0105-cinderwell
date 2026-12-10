@@ -1,0 +1,55 @@
+.shell{max-width:1240px;margin:auto;padding-inline:clamp(1rem,4vw,3rem)}
+main{padding-block:1.6rem 2.3rem}
+.masthead{background:#212b22;color:#f1f4ea;border-bottom:4px solid #839969}
+.topbar{height:4.3rem;display:flex;align-items:center;justify-content:space-between;gap:1rem}
+h1{font-size:1.42rem;font-weight:730;display:flex;align-items:center;gap:.7rem}
+h1 small{color:#ccd9c2;font-weight:500}
+.mark{width:1rem;height:1rem;border:2px solid #a4bd86;border-left-width:5px;border-radius:2px;display:inline-block;transform:skew(-8deg)}
+.signal{font-size:.8rem;color:#ecf2e8;display:flex;align-items:center;gap:.45rem;white-space:nowrap}
+.signal::before{content:"";width:.5rem;height:.5rem;background:#e9aa81;border-radius:50%}
+.signal.live::before{background:#a5cd86}
+.metrics{display:grid;grid-template-columns:1.4fr 1fr 1fr 1fr;background:var(--paper);border:1px solid var(--line);border-radius:7px;overflow:hidden;margin-bottom:1.4rem}
+.metrics div{display:flex;flex-direction:column;min-height:6.55rem;justify-content:center;padding:.7rem 1.15rem;border-right:1px solid var(--line)}
+.metrics div:last-child{border:0}
+.metrics span{color:var(--dim);font-size:.83rem}
+.metrics strong{font-size:1.42rem;font-weight:660;letter-spacing:-.03em;font-variant-numeric:tabular-nums}
+meter{width:100%;height:.6rem;accent-color:var(--green)}
+.desk{display:grid;grid-template-columns:minmax(0,1.45fr) minmax(0,1fr);gap:1.1rem;align-items:start}
+.panel{background:var(--paper);border:1px solid var(--line);border-radius:7px;min-width:0;overflow:hidden}
+.panel header{display:flex;align-items:center;justify-content:space-between;gap:.7rem;padding:.8rem 1rem;border-bottom:1px solid var(--line);min-height:3.6rem}
+.panel h2{font-size:1rem;letter-spacing:.035em}
+.panel p{font-size:.8rem;color:var(--dim);overflow-wrap:anywhere}
+.create,.inline{display:flex;gap:.7rem;align-items:end}
+.create{padding:.9rem 1rem;background:#f4f6ee}
+.create label{flex:1}
+.primary{background:var(--green);border-color:var(--green);color:#fff;font-weight:700}
+.primary:hover{background:#365941}
+.scroll{overflow:auto;max-height:24rem}
+table{width:100%;border-collapse:collapse;text-align:left;font-size:.84rem;font-variant-numeric:tabular-nums}
+th,td{padding:.55rem .65rem;border-top:1px solid var(--line);white-space:nowrap}
+th:first-child,td:first-child{padding-left:1rem}
+th{color:var(--dim);font-weight:650;background:#f8f8f1;position:sticky;top:0}
+tr.selected td{background:#e7efdf}
+.slot-button{border:0;background:transparent;color:var(--green);padding:0;text-align:left;max-width:12rem;overflow:hidden;text-overflow:ellipsis}
+.slot-button small{display:block;line-height:1.2;font-family:monospace}
+.controls{padding:.9rem 1rem;display:grid;gap:.65rem}
+.controls+ .controls{border-top:1px solid var(--line)}
+.controls form,.policy-grid{display:grid;gap:.65rem}
+.controls form.inline{display:flex}
+.controls form button,.controls>button{justify-self:start}
+.actions{display:flex;gap:.55rem;flex-wrap:wrap}
+.policy-grid{grid-template-columns:1fr 1fr;margin-bottom:.35rem}
+.events{list-style:none;padding:.35rem 1rem;min-height:5rem;max-height:17rem;overflow:auto;font-size:.84rem}
+.events li{padding:.43rem 0;border-bottom:1px solid var(--line);display:flex;gap:.65rem;justify-content:space-between;overflow-wrap:anywhere}
+.events li:last-child{border:0}
+.events span{color:var(--dim);font-family:monospace;white-space:nowrap}
+.notice{border-left:4px solid #72925d;background:#e4edda;margin-bottom:1rem;padding:.6rem .85rem;color:#28432c;overflow-wrap:anywhere}
+.notice[data-error=true]{background:#f6e6db;color:#6e2d19;border-color:var(--warn)}
+@media(max-width:780px){.desk{grid-template-columns:1fr}.metrics{grid-template-columns:1fr 1fr}.metrics div:nth-child(-n+2){border-bottom:1px solid var(--line)}.metrics div:nth-child(2){border-right:none}}
+@media(max-width:410px){h1 small{display:none}.create{flex-wrap:wrap}.create label{flex-basis:40%}}
+
+.stack{min-width:0;display:grid;gap:1.1rem}
+.sample{display:grid;grid-template-columns:1fr 1fr;margin:0;padding:.65rem 1rem;gap:.45rem .8rem}
+.sample div{display:grid;gap:.06rem}
+.sample dt{font-size:.8rem;color:var(--dim)}
+.sample dd{margin:0;font-size:.91rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
