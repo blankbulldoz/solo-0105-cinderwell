@@ -1,4 +1,5 @@
 import hashlib
+from threading import Event, Thread
 from time import monotonic_ns, sleep
 
 from client import wait_for
@@ -320,3 +321,297 @@ def reconnect(c, edge):
     history = [e for e in c.get('events')['events'] if e['kind'] == 'read_left']
     assert history[-2]['result'] == ('peer_closed' if edge else 'complete')
     return {'previous': history[-2]['result'], 'bytes_redelivered': len(second), 'round_ms': elapsed(start)}
+
+
+SLOW = bytes(range(241)) * 640
+SLAB = bytes(range(256)) * 16
+SLAB_BYTES = len(SLAB)
+WIDE = {'limit_bytes': 32 * 1024 * 1024, 'max_reads': 4, 'chunk_bytes': CHUNK,
+        'pause_ms': 8, 'reap_every_ms': 10000, 'reap_items': 8}
+CANDIDATE = {'limit_bytes': None, 'max_reads': 1}
+
+
+def _wide(c):
+    c.patch(**WIDE)
+
+
+def _stage(c, pin=False):
+    """Three slow in-flight reads plus a retired 4 KiB slot waiting for reclamation.
+
+    With pin, a ticket issued before retirement keeps the slot unreclaimable.
+    """
+    _wide(c)
+    slow = [c.sealed(f'slow-{index}', SLOW) for index in range(3)]
+    source = c.sealed('short-source', SMALL)
+    slab = c.sealed('slab', SLAB)
+    pinned = c.ticket('slab', 60000) if pin else None
+    c.retire(slab)
+    assert SLAB_BYTES in [slot['size'] for slot in c.get('status')['slots']]
+    tokens = [c.ticket(slot['name'], 60000) for slot in slow]
+    return slow, tokens, source, slab, pinned
+
+
+def _streams(c, slow, tokens):
+    opened = []
+    for slot, token in zip(slow, tokens):
+        connection, reply = c.begin('GET', 'read/' + token['ticket'])
+        assert reply.status == 200
+        opened.append((connection, reply, int(reply.getheader('X-Cinder-Edition')),
+                       reply.getheader('X-Cinder-Digest')))
+    return opened
+
+
+def _drain(c, opened):
+    bodies = []
+    for connection, reply, _, _ in opened:
+        try:
+            bodies.append(reply.read())
+        finally:
+            connection.close()
+    wait_for(lambda: c.get('status')['active_reads'] == 0)
+    return bodies
+
+
+def _settle(c):
+    for slot in c.get('status')['slots']:
+        if slot['state'] == 'sealed':
+            c.retire(slot)
+        elif slot['state'] == 'draft':
+            c.post(f'drafts/{slot["id"]}/abort')
+    for _ in range(12):
+        c.post('reap')
+        if c.get('status')['charged_bytes'] == 0:
+            break
+    _wide(c)
+
+
+class _Watch:
+    """Poll one candidate from a background client while the scene moves."""
+
+    def __init__(self, client, identity, interval=0.004):
+        self.client = client
+        self.identity = identity
+        self.interval = interval
+        self.satisfied_ns = None
+        self.ended_ns = None
+        self.receipt = None
+        self.halt = Event()
+        self.thread = Thread(target=self.run, name='cw-scene-watch')
+
+    def run(self):
+        while not self.halt.is_set():
+            try:
+                state = self.client.trial_state(self.identity)
+            except Exception:
+                break
+            if self.satisfied_ns is None and state['conditions']['both']:
+                self.satisfied_ns = monotonic_ns()
+            if state['state'] != 'pending':
+                self.receipt = state
+                self.ended_ns = monotonic_ns()
+                break
+            self.halt.wait(self.interval)
+
+    def __enter__(self):
+        self.thread.start()
+        return self
+
+    def await_receipt(self, timeout_ms):
+        wait_for(lambda: self.receipt is not None, timeout_ms / 1000)
+        return self.receipt
+
+    def __exit__(self, kind, value, trace):
+        self.halt.set()
+        self.thread.join(5)
+
+
+def _ms(first, second):
+    return round(max(0, second - first) / 1_000_000, 3)
+
+
+
+
+def _p95(c, rounds=20):
+    samples = []
+    for _ in range(rounds):
+        began = monotonic_ns()
+        c.get('process')
+        samples.append((monotonic_ns() - began) / 1_000_000)
+    samples.sort()
+    return round(samples[max(0, int(round(0.95 * len(samples))) - 1)], 3)
+
+
+def _digests(opened, bodies):
+    return [{'header': digest, 'body': hashlib.sha256(body).hexdigest()}
+            for (_, _, _, digest), body in zip(opened, bodies)]
+
+
+def trial(c, edge):
+    """One candidate under live load: hold or release the blocking ticket."""
+    slow, tokens, source, slab, held = _stage(c, pin=edge)
+    opened = _streams(c, slow, tokens)
+    before = c.get('policy')
+    charged = c.get('status')['charged_bytes']
+    candidate = {'limit_bytes': charged - SLAB_BYTES, 'max_reads': 1}
+    started = monotonic_ns()
+    trial = c.trial(candidate, 2000)
+    assert trial['state'] == 'pending'
+    assert trial['candidate'] == before['values'] | candidate
+    assert trial['observed']['charged_bytes'] == charged
+    assert trial['observed']['active_reads'] == 3
+    assert not trial['conditions']['both']
+
+    # An unrelated short read that fits the old limits still completes.
+    first = c.pull(c.ticket(source['name'], 60000))
+    assert first == SMALL
+    # Further short reads keep being accepted while the candidate is pending.
+    admitted = [c.pull(c.ticket(source['name'], 60000)) for _ in range(2)]
+    assert admitted == [SMALL, SMALL]
+    assert c.get('policy')['edition'] == before['edition']
+    assert c.trial_state(trial['id'])['state'] == 'pending'
+
+    with _Watch(c, trial['id']) as watch:
+        if edge:
+            # The pinned slab can never be reclaimed; only the reads can settle.
+            bodies = _drain(c, opened)
+            receipt = watch.await_receipt(2500)
+            settled = receipt['state'] == 'expired'
+            assert settled
+            deadline_ns = started + receipt['deadline_ms'] * 1_000_000
+            expiry_ms = _ms(started, receipt['end']['at_ns'])
+            assert receipt['end']['charged_within'] is False
+            assert receipt['end']['values'] == before['values']
+            assert receipt['end']['edition'] == before['edition']
+            assert receipt['result'] is None
+            assert _ms(deadline_ns, receipt['end']['at_ns']) <= 250
+            digests = _digests(opened, bodies)
+            for slot, (_, _, edition, digest) in zip(slow, opened):
+                assert edition == before['edition']
+                assert digest == slot['sha256']
+            assert all(body == SLOW for body in bodies)
+            c.close(held)
+            current = c.get('policy')
+            assert current['edition'] == before['edition']
+            assert current['values'] == before['values']
+            _settle(c)
+            return {'round': 'held_ticket', 'state': receipt['state'],
+                    'expired_after_ms': expiry_ms,
+                    'notice_within_250ms': _ms(deadline_ns, receipt['end']['at_ns']) <= 250,
+                    'candidate_retained': before['values'], 'edition_retained': before['edition'],
+                    'old_digests': digests, 'old_bytes': sum(map(len, bodies))}
+        # Reclaim the unpinned slab: charge falls to exactly the candidate cap.
+        sweep = c.post('reap')
+        assert slab['id'] in sweep['removed']
+        halfway = c.trial_state(trial['id'])
+        assert halfway['state'] == 'pending'
+        assert halfway['conditions']['charged_within'] is True
+        assert halfway['conditions']['reads_within'] is False
+        bodies = _drain(c, opened)
+        receipt = watch.await_receipt(3000)
+    assert receipt['state'] == 'active', receipt
+    assert receipt['end'] is None and receipt['result'] is not None
+    activation_delay = _ms(watch.satisfied_ns, watch.ended_ns)
+    assert activation_delay <= 250, activation_delay
+    result = receipt['result']
+    after = c.get('policy')
+    assert after['edition'] == result['edition'] > before['edition']
+    assert after['values'] == before['values'] | candidate
+
+    # Old streams kept their own edition and served their own bytes.
+    digests = _digests(opened, bodies)
+    for slot, (connection, reply, edition, digest) in zip(slow, opened):
+        assert edition == before['edition']
+        assert digest == slot['sha256']
+    assert all(body == SLOW for body in bodies)
+
+    # New admissions use the tightened limits: one read at a time, and the
+    # remaining charge already sits exactly on the new byte cap.
+    long_a = c.ticket(slow[1]['name'], 60000)
+    short_b = c.ticket(source['name'], 60000)
+    connection, reply = c.begin('GET', f'read/{long_a["ticket"]}?start=0&end=131072')
+    try:
+        assert reply.status == 200
+        assert int(reply.getheader('X-Cinder-Edition')) == after['edition']
+        refusal = c.pull(short_b, status=429)
+        assert refusal['error'] == 'read_limit'
+        assert reply.read() == SLOW[:131072]
+    finally:
+        connection.close()
+    c.close(long_a)
+    c.close(short_b)
+    wait_for(lambda: c.get('status')['active_reads'] == 0)
+    accepted = c.pull(c.ticket(source['name'], 60000))
+    assert accepted == SMALL
+    charge_now = c.get('status')['charged_bytes']
+    oversize = c.draft('over-cap', min(8 * 1024 * 1024, after['values']['limit_bytes'] + 1), 429)
+    assert oversize['error'] == 'space_limit'
+    assert c.get('status')['charged_bytes'] == charge_now
+    sample_ms = _p95(c)
+    assert sample_ms <= 60, sample_ms
+    _settle(c)
+    return {'round': 'on_time', 'state': receipt['state'],
+            'candidate': {key: candidate[key] for key in candidate},
+            'effective': after['values'],
+            'editions': {'before': before['edition'], 'after': after['edition']},
+            'activation_delay_ms': activation_delay,
+            'receipt_within_250ms': activation_delay <= 250,
+            'old_digests': digests, 'old_bytes': sum(map(len, bodies)),
+            'read_refused_at_new_cap': refusal['error'], 'bytes_refused_over_cap': oversize['error'],
+            'short_read_after': len(accepted),
+            'process_p95_ms': sample_ms, 'p95_within_60ms': sample_ms <= 60}
+
+
+def withdraw(c, edge):
+    """Withdraw a candidate before it can take effect, then let it become eligible."""
+    slow, tokens, source, slab, pinned = _stage(c, pin=True)
+    opened = _streams(c, slow, tokens)
+    before = c.get('policy')
+    charged = c.get('status')['charged_bytes']
+    trial = c.trial({'limit_bytes': charged - SLAB_BYTES, 'max_reads': 1}, 4000)
+    assert trial['state'] == 'pending'
+    # Withdraw while neither condition holds yet.
+    pending = c.trial_state(trial['id'])
+    assert not pending['conditions']['both']
+    assert not pending['conditions']['charged_within']
+    assert not pending['conditions']['reads_within']
+    withdrawn = c.withdraw(trial['id'])
+    assert withdrawn['state'] == 'withdrawn'
+    assert withdrawn['result'] is None
+    assert withdrawn['end']['reason'] == 'withdrawn'
+    assert withdrawn['end']['values'] == before['values']
+    assert c.withdraw(trial['id'], 409)['error'] == 'trial_finished'
+
+    # Return the tickets, reclaim the slab and let the old streams finish.
+    for token in tokens:
+        c.close(token)
+    sweep = c.post('reap')
+    assert slab['id'] not in sweep['removed']
+    c.close(pinned)
+    sweep = c.post('reap')
+    assert slab['id'] in sweep['removed']
+    bodies = _drain(c, opened)
+    wait_for(lambda: c.get('status')['charged_bytes'] == charged - SLAB_BYTES)
+    assert all(body == SLOW for body in bodies)
+    later = c.trial_state(trial['id'])
+    # Conditions now hold, yet the withdrawn candidate stays withdrawn.
+    assert later['state'] == 'withdrawn'
+    assert later['conditions']['both'] is True
+    assert later['conditions']['charged_within'] is True
+    assert later['conditions']['reads_within'] is True
+    assert later['result'] is None
+    current = c.get('policy')
+    assert current['edition'] == before['edition']
+    assert current['values'] == before['values']
+    assert c.trial_state(trial['id'])['end']['reason'] == 'withdrawn'
+    events = c.get('events')['events']
+    assert any(item['kind'] == 'trial_withdrawn' for item in events)
+    assert not any(item['kind'] == 'trial_activated' and item.get('trial') == trial['id']
+                   for item in events)
+    _settle(c)
+    return {'state': later['state'], 'both_after': later['conditions']['both'],
+            'edition_retained': current['edition'],
+            'limit_retained': current['values']['limit_bytes'],
+            'reads_retained': current['values']['max_reads'],
+            'old_bytes': sum(map(len, bodies))}
+
+

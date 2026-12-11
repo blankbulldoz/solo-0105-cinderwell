@@ -1,9 +1,10 @@
 import { bind } from './actions.js';
 import { request } from './client.js';
-import { connection, journal, meters, policyForm, processSample, selection, slots } from './paint.js';
+import { connection, journal, meters, policyForm, processSample, selection, slots, trialPanel } from './paint.js';
 
-const state = { status: null, ticket: null, selected: null, editEdition: null };
+const state = { status: null, ticket: null, selected: null, editEdition: null, trialId: null };
 let pending;
+let fast;
 
 function paintSlots() {
   const list = state.status.slots;
@@ -40,6 +41,22 @@ function refresh() {
   return pending;
 }
 
-bind(state, refresh, loadPolicy);
+let trialBusy;
+
+async function pollTrials() {
+  clearTimeout(fast);
+  if (trialBusy) return trialBusy;
+  trialBusy = request('policy/trials').then((listing) => {
+    const latest = listing.trials.at(-1) ?? null;
+    state.trialId = latest?.id ?? null;
+    trialPanel(latest);
+    if (latest?.state === 'active' && latest.result.edition !== state.editEdition) return loadPolicy();
+    if (latest?.state === 'pending') fast = setTimeout(pollTrials, 120);
+  }).catch(() => trialPanel(null)).finally(() => { trialBusy = undefined; });
+  return trialBusy;
+}
+
+bind(state, refresh, loadPolicy, pollTrials);
 refresh();
-setInterval(refresh, 1400);
+pollTrials();
+setInterval(() => { refresh(); pollTrials(); }, 1400);

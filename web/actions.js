@@ -1,7 +1,7 @@
 import { request, save } from './client.js';
 import { el, notice } from './paint.js';
 
-export function bind(state, refresh, loadPolicy) {
+export function bind(state, refresh, loadPolicy, pollTrials) {
   let busy = false;
   const run = (action) => async (event) => {
     event.preventDefault();
@@ -85,5 +85,21 @@ export function bind(state, refresh, loadPolicy) {
     const result = await request('policy/restore', 'POST', { expected: state.editEdition });
     await loadPolicy(result);
     return `前一策略已在第 ${result.edition} 代恢复。`;
+  });
+  const editedValues = () => Object.fromEntries(
+    [...new FormData(el('policy'))].map(([key, value]) => [key, Number(value)]));
+  button('trial-start', async () => {
+    const deadline = Number(new FormData(el('trial')).get('deadline_ms'));
+    const result = await request('policy/trial', 'POST',
+      { expected: state.editEdition, values: editedValues(), deadline_ms: deadline });
+    state.trialId = result.id;
+    await pollTrials();
+    return `候选已登记，截止 ${Math.round(result.remaining_ms)} 毫秒。`;
+  });
+  button('trial-withdraw', async () => {
+    if (!state.trialId) throw new Error('没有可撤回的候选。');
+    const result = await request(`policy/trial/${state.trialId}/withdraw`, 'POST');
+    await pollTrials();
+    return `候选已撤回，现行仍是第 ${result.end.edition} 代。`;
   });
 }

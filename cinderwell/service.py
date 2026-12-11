@@ -4,6 +4,7 @@ from uuid import uuid4
 from cinderwell.control.generations import Editions
 from cinderwell.control.journal import Journal
 from cinderwell.control.policy import Policy
+from cinderwell.control.trials import Trials
 from cinderwell.faults import Refusal
 from cinderwell.store.credits import Credits
 from cinderwell.store.names import Names
@@ -28,9 +29,12 @@ class Spool:
         self.tickets = Tickets(self)
         self.readers = Readers(self)
         self.reaper = Reaper(self)
+        self.trials = Trials(self)
         self.reaper.worker.start()
+        self.trials.worker.start()
 
     def close(self):
+        self.trials.close()
         self.reaper.close()
         self.disk.close()
 
@@ -55,6 +59,7 @@ class Spool:
         proposed = None if restore else Policy.parse(values)
         with self.lock:
             edition = self.editions.update(expected, proposed)
+            self.trials.supersede(edition.number)
             self.events.add('policy_restored' if restore else 'policy_published', edition=edition.number)
             self.reaper.changed.set()
             return edition.public()

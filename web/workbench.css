@@ -53,3 +53,9 @@ tr.selected td{background:#e7efdf}
 .sample div{display:grid;gap:.06rem}
 .sample dt{font-size:.8rem;color:var(--dim)}
 .sample dd{margin:0;font-size:.91rem;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+
+.trial-state{font-size:.83rem;display:grid;gap:.25rem;background:#f4f6ee;border:1px solid var(--line);border-radius:5px;padding:.55rem .7rem;font-variant-numeric:tabular-nums}
+.trial-state[data-tone=pending]{border-left:4px solid #b7862b}
+.trial-state[data-tone=active]{border-left:4px solid #72925d}
+.trial-state[data-tone=ended]{border-left:4px solid var(--warn)}
+.trial-state b{font-weight:700}

@@ -30,4 +30,11 @@ def command(request, spool, parts, query):
         case 'POST', ['cw', 'policy', 'restore']:
             expected = integer(fields(request, ('expected',))['expected'], 1, 2**63 - 1)
             return 200, spool.change(expected, restore=True)
+        case 'POST', ['cw', 'policy', 'trial']:
+            data = fields(request, ('expected', 'values', 'deadline_ms'))
+            expected = integer(data['expected'], 1, 2**63 - 1)
+            deadline = integer(data['deadline_ms'], 40, 60000)
+            return 201, spool.trials.start(expected, data['values'], deadline)
+        case 'POST', ['cw', 'policy', 'trial', identity, 'withdraw']:
+            return 200, spool.trials.withdraw(identity)
     return None

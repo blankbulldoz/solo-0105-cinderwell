@@ -75,6 +75,14 @@
     {
       "workflow_id": "reconnect",
       "command": "python3 examples/walkthrough.py reconnect && python3 examples/walkthrough.py reconnect --contrast"
+    },
+    {
+      "workflow_id": "trial",
+      "command": "python3 examples/walkthrough.py trial && python3 examples/walkthrough.py trial --contrast"
+    },
+    {
+      "workflow_id": "withdraw",
+      "command": "python3 examples/walkthrough.py withdraw && python3 examples/walkthrough.py withdraw --contrast"
     }
   ]
 }

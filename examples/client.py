@@ -49,6 +49,18 @@ class Client:
         policy = self.get('policy')
         return self.post('policy', {'expected': policy['edition'], 'values': policy['values'] | settings})
 
+    def trial(self, values, deadline_ms, expected=None, status=201):
+        policy = self.get('policy')
+        return self.post('policy/trial', {
+            'expected': policy['edition'] if expected is None else expected,
+            'values': policy['values'] | values, 'deadline_ms': deadline_ms}, status)
+
+    def trial_state(self, identity, status=200):
+        return self.get(f'policy/trials/{identity}', status)
+
+    def withdraw(self, identity, status=200):
+        return self.post(f'policy/trial/{identity}/withdraw', status=status)
+
     def draft(self, name, size, status=201):
         return self.post('slots', {'name': name, 'size': size}, status)
 

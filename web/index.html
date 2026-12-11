@@ -72,6 +72,15 @@
           </div>
           <div class="actions"><button class="primary">发布策略</button><button id="restore" type="button">恢复前一策略</button></div>
         </form>
+        <div id="trial-controls" class="controls">
+          <form id="trial" class="inline">
+            <label>试运行截止（毫秒）<input name="deadline_ms" type="number" min="40" max="60000" value="2000" required></label>
+            <button id="trial-start" type="button">按当前编辑值试运行</button>
+          </form>
+          <p id="trial-note" class="subtle">候选仅在实际占额和在途读流都降到候选上限以内并保持 20 毫秒后生效，截止前一直不满足则保留旧配置。</p>
+          <p id="trial-state" class="trial-state" hidden></p>
+          <div class="actions"><button id="trial-withdraw" type="button" hidden>撤回候选</button></div>
+        </div>
       </section>
       <section class="panel" aria-labelledby="process-heading">
         <header><h2 id="process-heading">进程取样</h2><span class="subtle" id="sampling"></span></header>

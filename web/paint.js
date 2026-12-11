@@ -6,6 +6,8 @@ const kinds = {
   read_entered: '读流入场', read_left: '读流离场', slot_retired: '撤下槽名',
   draft_aborted: '撤销草稿', draft_failed: '草稿写入中止', sweep: '回收轮次',
   policy_published: '发布策略', policy_restored: '恢复策略', refusal: '请求已拒绝', disk_error: '介质操作失败',
+  trial_started: '试运行开始', trial_satisfied: '候选条件满足', trial_activated: '候选已生效',
+  trial_expired: '候选到期未生效', trial_withdrawn: '候选已撤回', trial_superseded: '候选随代次结束',
 };
 const bytes = (n) => n.toLocaleString('zh-CN');
 
@@ -109,6 +111,46 @@ export function journal(data) {
     list.push(empty);
   }
   el('events').replaceChildren(...list);
+}
+
+const trialStates = { pending: '候选等待', active: '已生效', expired: '到期保留旧配置',
+  withdrawn: '已撤回', superseded: '随代次结束' };
+
+export function trialPanel(state) {
+  const display = el('trial-state');
+  const withdrawButton = el('trial-withdraw');
+  if (!state) {
+    display.hidden = true;
+    withdrawButton.hidden = true;
+    return;
+  }
+  const conditions = state.conditions;
+  const tone = state.state === 'pending' ? 'pending' : (state.state === 'active' ? 'active' : 'ended');
+  display.dataset.tone = tone;
+  display.hidden = false;
+  withdrawButton.hidden = state.state !== 'pending';
+  const candidate = state.candidate;
+  const lines = [
+    ['候选状态', `${trialStates[state.state] || state.state} · ${state.id.slice(0, 10)}`],
+    ['候选上限', `${bytes(candidate.limit_bytes)} B · ${candidate.max_reads} 路`],
+    ['实际占用', `${bytes(state.observed.charged_bytes)} B · ${state.observed.active_reads} 路`],
+    ['条件', `字节${conditions.charged_within ? '已达标' : '未达标'} · 读流${conditions.reads_within ? '已达标' : '未达标'}${conditions.held_ms === null ? '' : ` · 已保持 ${Math.round(conditions.held_ms)} 毫秒`}`],
+    ['剩余截止', `${Math.round(state.remaining_ms)} 毫秒`],
+  ];
+  if (state.result) {
+    lines.push(['生效回执', `第 ${state.result.edition} 代 · 保持 ${state.result.activation_ms} 毫秒后生效`]);
+  }
+  if (state.end) {
+    const reason = { withdrawn: '操作者撤回', expired: '截止到期', superseded: '代次被替换' }[state.end.reason] || state.end.reason;
+    lines.push(['结束状态', `${reason} · 第 ${state.end.edition} 代 · ${bytes(state.end.charged_bytes)} B · ${state.end.active_reads} 路`]);
+  }
+  display.replaceChildren(...lines.map(([label, value]) => {
+    const row = document.createElement('span');
+    const term = document.createElement('b');
+    term.textContent = `${label}：`;
+    row.append(term, value);
+    return row;
+  }));
 }
 
 export function policyForm(policy) {

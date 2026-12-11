@@ -9,6 +9,7 @@ import workflows
 SCENES = {item: getattr(workflows, item) for item in (
     'reserve', 'append', 'seal', 'ticket', 'window', 'close', 'retire', 'reap',
     'publish', 'restore', 'abort', 'status', 'process', 'events', 'receipts', 'reconnect',
+    'trial', 'withdraw',
 )}
 
 

@@ -12,4 +12,8 @@ def observe(spool, path, query):
         return spool.events.since(query_int(query, 'after', 0))
     if path == '/cw/policy':
         return spool.policy()
+    if path == '/cw/policy/trials':
+        return spool.trials.listing()
+    if path.startswith('/cw/policy/trials/'):
+        return spool.trials.show(path.removeprefix('/cw/policy/trials/'))
     return None
