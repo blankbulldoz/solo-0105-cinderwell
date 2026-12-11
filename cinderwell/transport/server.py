@@ -1,4 +1,5 @@
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+import sys
 from threading import BoundedSemaphore
 from urllib.parse import urlsplit
 
@@ -97,7 +98,10 @@ class Endpoint(BaseHTTPRequestHandler):
         if self.headers_started:
             return
         try:
-            json_response(self, status, {'error': code, 'message': message})
+            payload = {'error': code, 'message': message}
+            if isinstance(getattr(sys.exc_info()[1], 'facts', None), dict):
+                payload.update(sys.exc_info()[1].facts)
+            json_response(self, status, payload)
         except OSError:
             pass
 

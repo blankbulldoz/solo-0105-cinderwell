@@ -1,0 +1,101 @@
+[
+  {
+    "label": "发布前新读（短读 64B）",
+    "status": 200,
+    "edition_header": "2",
+    "digest_header": "0d143b311424605f13b3e6f47e54faf1a95ba7e08ea373ef40f946208d276647",
+    "window_header": "0:64",
+    "content_length": "64",
+    "elapsed_ms": 0.458,
+    "json": null,
+    "bytes_verified": true
+  },
+  {
+    "label": "发布后新读（整窗 257024B）",
+    "status": 200,
+    "edition_header": "3",
+    "digest_header": "0d143b311424605f13b3e6f47e54faf1a95ba7e08ea373ef40f946208d276647",
+    "window_header": "0:257024",
+    "content_length": "257024",
+    "elapsed_ms": 0.613,
+    "json": null,
+    "bytes_verified": true
+  },
+  {
+    "label": "短读拒绝（429）",
+    "status": 429,
+    "edition_header": null,
+    "digest_header": null,
+    "window_header": null,
+    "content_length": "344",
+    "elapsed_ms": 0.547,
+    "json": {
+      "error": "read_limit",
+      "message": "读流名额已满，请稍后再读。",
+      "current_edition": 4,
+      "active_reads": 2,
+      "max_reads": 2,
+      "next_action": "等待在途读流结束（GET /cw/status 观察 active_reads 下降）后，在同一进程内用原读票重试短读；无需重新开槽或重启进程。",
+      "process_state": "same_process"
+    }
+  },
+  {
+    "label": "恢复后短读（64B）",
+    "status": 200,
+    "edition_header": "4",
+    "digest_header": "d010f6d76d0eb4dce5d5b5b34014a8a157ec4380a66c24d7d455a9bf652db14a",
+    "window_header": "0:64",
+    "content_length": "64",
+    "elapsed_ms": 0.607,
+    "json": null,
+    "recovery_ms": 157.023,
+    "bytes_verified": true
+  },
+  {
+    "label": "过期恢复冲突（409）",
+    "status": 409,
+    "edition_header": null,
+    "digest_header": null,
+    "window_header": null,
+    "content_length": "493",
+    "elapsed_ms": 0.391,
+    "json": {
+      "error": "edition_changed",
+      "message": "现行代次已变化，须刷新后重试。",
+      "expected": 5,
+      "current_edition": 6,
+      "current_values": {
+        "limit_bytes": 33554432,
+        "max_reads": 2,
+        "chunk_bytes": 262144,
+        "pause_ms": 0,
+        "reap_every_ms": 10000,
+        "reap_items": 16
+      },
+      "previous_edition": 5,
+      "requested_action": "restore",
+      "next_action": "GET /cw/policy 刷新现行代次后，携带 current_edition 重试；恢复场景重新评估是否仍需要 restore。",
+      "process_state": "same_process"
+    }
+  },
+  {
+    "label": "刷新后恢复（200）",
+    "status": 200,
+    "edition_header": null,
+    "digest_header": null,
+    "window_header": null,
+    "content_length": "146",
+    "elapsed_ms": 0.366,
+    "json": {
+      "edition": 7,
+      "values": {
+        "limit_bytes": 33554432,
+        "max_reads": 2,
+        "chunk_bytes": 262144,
+        "pause_ms": 0,
+        "reap_every_ms": 10000,
+        "reap_items": 8
+      }
+    }
+  }
+]

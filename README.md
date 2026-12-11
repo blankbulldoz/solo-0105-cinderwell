@@ -36,7 +36,15 @@ docker run --rm -it -p 127.0.0.1:8769:8769 cinderwell-local
 
 名称采用 1 至 36 个 ASCII 字母、数字、连字符或下划线。单槽可声明 1 字节至 8 MiB。读票期限 100 至 60000 毫秒。安装位置可用 `disk_free` 观察卷总体余量。`charged_bytes` 是服务所有尚未解除的声明保留量，包括草稿、封存和待回收的槽。每个实例的票据和内容只在其生命周期内有效。
 
-`.project-runtime.json` 列出各公开工作流的复演命令。示例驱动自己的临时服务和临时目录。自动化测试留待后续工作。
+`.project-runtime.json` 列出各公开工作流的复演命令。示例驱动自己的临时服务和临时目录。
+
+策略在线切换（慢流在途切快读、名额挤占同进程恢复、抢先发布的代次冲突）由
+`ops/acceptance.py` 自动验收，流程与产物说明见 `ops/RUNBOOK.md`：
+
+```sh
+python3 -I ops/acceptance.py --base-url http://127.0.0.1:8769   # 附加到已运行实例
+python3 -I ops/acceptance.py                                     # 自建临时实例
+```
 
 ## 运行态观察
 

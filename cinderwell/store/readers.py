@@ -27,7 +27,7 @@ class Readers:
             slot = state.names.by_id[ticket.slot_id]
             window = Window.within(start, end, slot.size)
             edition = state.editions.current
-            state.credits.enter_read(edition.values)
+            state.credits.enter_read(edition.values, edition.number)
             try:
                 stream = state.disk.open(slot.id, window.start)
             except OSError:
