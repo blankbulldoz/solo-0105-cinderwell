@@ -31,11 +31,13 @@ class Reaper:
             edition = state.editions.current
             now = monotonic_ns()
             state.tickets.prune(now)
+            state.composites.prune(now)
             removed, failed = [], []
             for slot in tuple(state.retired.values()):
                 if len(removed) + len(failed) >= edition.values.reap_items:
                     break
-                if slot.readers or state.tickets.holdings(slot.id, now):
+                if (slot.readers or state.tickets.holdings(slot.id, now)
+                        or state.composites.holdings(slot.id, now)):
                     continue
                 try:
                     state.disk.remove(slot.id)

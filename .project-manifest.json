@@ -88,6 +88,18 @@
         "web/main.js",
         "web/actions.js"
       ]
+    },
+    {
+      "id": "composite",
+      "purpose": "多源读票区间的有序装订、组合凭证签发、跨接缝装配读、统一关闭与多槽钉住",
+      "paths": [
+        "cinderwell/store/composites.py",
+        "cinderwell/store/composite_reads.py",
+        "cinderwell/transport/streams.py",
+        "cinderwell/transport/commands.py",
+        "cinderwell/transport/server.py",
+        "examples/composite.py"
+      ]
     }
   ],
   "workflows": [
@@ -419,6 +431,34 @@
         "policy"
       ],
       "verification": "python3 examples/walkthrough.py reconnect && python3 examples/walkthrough.py reconnect --contrast"
+    },
+    {
+      "id": "composite",
+      "name": "组合交付凭证",
+      "entry": "POST /cw/composites",
+      "success": "一张组合凭证按提交顺序交付多源指定片段，全量摘要与跨接缝窗口均准确",
+      "failure": "任一源票签发前失效时留下半份凭证或失败请求残留文件，或签后源扰动改变交付字节",
+      "steps": [
+        "以 257024 字节源段与 4096 字节槽选取 [1229,66599)、[1,4096) 并重复第一段末 17 字节",
+        "签发时原子校验全部源票与区间，按提交顺序计算组合摘要并钉住槽身份",
+        "撤旧名、同名换不同字节、关闭源票后由另一连接按组合凭证读全量与跨接缝窗口",
+        "限额等于两源声明长度之和 261120 时组合交付仍成立且不额外占额",
+        "源票先失效的对照拒绝且无半份凭证、无残留文件",
+        "关闭凭证让在途读收尾、下一读拒绝，回收后再开等量槽",
+        "4 KiB 分块每块 8 ms 下全读不超过 500 ms，同进程陪跑进程采样 p95 不超过 60 ms"
+      ],
+      "module_ids": [
+        "http",
+        "ticket",
+        "stream",
+        "index",
+        "volume",
+        "capacity",
+        "reap",
+        "observing",
+        "composite"
+      ],
+      "verification": "python3 examples/composite.py"
     }
   ],
   "complexity": {

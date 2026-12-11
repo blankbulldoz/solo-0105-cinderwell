@@ -10,5 +10,6 @@ def snapshot(state):
             facts['tickets'] = state.tickets.holdings(slot.id, now)
             slots.append(facts)
         return {'policy': state.editions.current.public(), 'slots': slots,
+                'composites': state.composites.summaries_locked(now),
                 'charged_bytes': state.credits.bytes, 'active_reads': state.credits.reads,
                 'retired_count': len(state.retired), 'instance': state.instance}

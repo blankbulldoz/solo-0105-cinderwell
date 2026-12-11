@@ -75,6 +75,10 @@
     {
       "workflow_id": "reconnect",
       "command": "python3 examples/walkthrough.py reconnect && python3 examples/walkthrough.py reconnect --contrast"
+    },
+    {
+      "workflow_id": "composite",
+      "command": "python3 examples/composite.py"
     }
   ]
 }

@@ -1,4 +1,4 @@
-from cinderwell.transport.inputs import body, fields, integer, query_int
+from cinderwell.transport.inputs import body, composite_manifest, fields, integer, query_int
 
 
 def command(request, spool, parts, query):
@@ -19,8 +19,13 @@ def command(request, spool, parts, query):
             return 201, spool.tickets.issue(name, ttl)
         case 'POST', ['cw', 'slots', name, 'retire']:
             return 200, spool.retire(name, fields(request, ('id',))['id'])
+        case 'POST', ['cw', 'composites']:
+            ttl_ms, manifest = composite_manifest(request)
+            return 201, spool.composites.issue(ttl_ms, manifest)
+        case 'POST', ['cw', 'composites', token, 'close']:
+            return 200, spool.composites.close(token)
         case 'POST', ['cw', 'read', ticket, 'close']:
-            return 200, spool.tickets.close(ticket)
+            return 200, spool.close_voucher(ticket)
         case 'POST', ['cw', 'reap']:
             return 200, spool.reaper.sweep()
         case 'POST', ['cw', 'policy']:

@@ -34,6 +34,39 @@ def integer(value, low, high):
     return value
 
 
+def composite_manifest(request):
+    """解析 POST /cw/composites 的 {ttl_ms, parts:[{ticket,start,end}]}。"""
+    from cinderwell.store.composites import COMPOSITE_TTL_MAX, COMPOSITE_TTL_MIN, MAX_PARTS
+
+    try:
+        value = json.loads(body(request, 65536).decode('utf-8'))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise Refusal(400, 'bad_json', '请求体须为 JSON 对象。') from exc
+    if not isinstance(value, dict) or not ({'ttl_ms', 'parts'} <= set(value)
+                                          or {'ttl_ms', 'sources'} <= set(value)):
+        raise Refusal(400, 'bad_fields', '组合凭证请求须包含 ttl_ms 与有序 parts（或 sources）。')
+    ttl_ms = integer(value['ttl_ms'], COMPOSITE_TTL_MIN, COMPOSITE_TTL_MAX)
+    raw_parts = value.get('parts', value.get('sources'))
+    if not isinstance(raw_parts, list) or not 1 <= len(raw_parts) <= MAX_PARTS:
+        raise Refusal(400, 'composite_parts',
+                      f'组合交付须包含 1 至 {MAX_PARTS} 个有序片段。')
+    parts = []
+    for item in raw_parts:
+        if not isinstance(item, dict):
+            raise Refusal(400, 'composite_part', '每个片段须为对象。')
+        token = item.get('ticket', item.get('token'))
+        if type(token) is not str or not 1 <= len(token) <= 64:
+            raise Refusal(400, 'bad_ticket', '片段须携带有效的源读票 token。')
+        start = item.get('start', 0)
+        end = item.get('end')
+        if type(start) is not int or start < 0:
+            raise Refusal(400, 'bad_integer', '片段起点须为非负整数。')
+        if end is not None and (type(end) is not int or end <= start):
+            raise Refusal(400, 'bad_integer', '片段终点须为大于起点的整数。')
+        parts.append({'ticket': token, 'start': start, 'end': end})
+    return ttl_ms, parts
+
+
 def query_int(query, key, default=None):
     try:
         values = parse_qs(query, keep_blank_values=True, max_num_fields=8).get(key)

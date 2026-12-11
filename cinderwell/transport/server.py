@@ -8,7 +8,7 @@ from cinderwell.transport.commands import command
 from cinderwell.transport.inputs import query_int
 from cinderwell.transport.observe import observe
 from cinderwell.transport.responses import json_response
-from cinderwell.transport.streams import send_window
+from cinderwell.transport.streams import send_composite_window, send_window
 
 
 class SpoolServer(ThreadingHTTPServer):
@@ -67,9 +67,23 @@ class Endpoint(BaseHTTPRequestHandler):
             parts = target.path.removeprefix('/').split('/')
             if self.command == 'GET':
                 match parts:
-                    case ['cw', 'read', ticket]:
-                        send_window(self, spool, ticket, query_int(target.query, 'start'),
-                                    query_int(target.query, 'end'))
+                    case ['cw', 'read', voucher]:
+                        if spool.composites.knows(voucher):
+                            send_composite_window(self, spool, voucher,
+                                                  query_int(target.query, 'start'),
+                                                  query_int(target.query, 'end'))
+                        else:
+                            send_window(self, spool, voucher,
+                                        query_int(target.query, 'start'),
+                                        query_int(target.query, 'end'))
+                        return
+                    case ['cw', 'composites', token, 'read']:
+                        send_composite_window(self, spool, token,
+                                              query_int(target.query, 'start'),
+                                              query_int(target.query, 'end'))
+                        return
+                    case ['cw', 'composites', token]:
+                        json_response(self, 200, spool.composites.describe(token))
                         return
                 observation = observe(spool, target.path, target.query)
                 if observation is not None:
