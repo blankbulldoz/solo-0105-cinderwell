@@ -42,6 +42,12 @@ class Client:
     def get(self, path, status=200):
         return self.call('GET', path, status=status)
 
+    def timed(self, path):
+        """GET returning (payload, wall milliseconds)."""
+        began = monotonic()
+        payload = self.get(path)
+        return payload, round((monotonic() - began) * 1000, 3)
+
     def post(self, path, data=None, status=200):
         return self.call('POST', path, data, status)
 

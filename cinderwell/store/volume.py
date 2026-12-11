@@ -24,6 +24,32 @@ class Disk:
             if stream.write(content) != len(content):
                 raise OSError('short spool write')
 
+    def existing(self, identity, start, end):
+        """Bytes of [start, end) already held by the spool file, clipped to its length."""
+        with (self.path / identity).open('rb', buffering=0) as stream:
+            stream.seek(start)
+            return stream.read(end - start)
+
+    def length(self, identity):
+        try:
+            return (self.path / identity).stat().st_size
+        except FileNotFoundError:
+            return 0
+
+    def restore(self, identity, length, held):
+        """Best-effort rollback after a failed write: trim growth, put held bytes back."""
+        try:
+            with (self.path / identity).open('r+b', buffering=0) as stream:
+                for start, data in held:
+                    stream.seek(start)
+                    stream.write(data)
+                current = (self.path / identity).stat().st_size
+                if current > length:
+                    os.truncate(self.path / identity, length)
+        except OSError:
+            return False
+        return True
+
     def truncate(self, identity, size):
         os.truncate(self.path / identity, size)
 

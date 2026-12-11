@@ -21,6 +21,10 @@
       "command": "python3 examples/walkthrough.py append && python3 examples/walkthrough.py append --contrast"
     },
     {
+      "workflow_id": "out_of_order",
+      "command": "python3 examples/walkthrough.py out_of_order && python3 examples/walkthrough.py out_of_order --contrast"
+    },
+    {
       "workflow_id": "seal",
       "command": "python3 examples/walkthrough.py seal && python3 examples/walkthrough.py seal --contrast"
     },

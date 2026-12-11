@@ -4,7 +4,7 @@ const kinds = {
   draft_opened: '开槽', append_committed: '分段已接纳', slot_sealed: '封存完成',
   ticket_issued: '签发读票', ticket_closed: '关闭读票', ticket_expired: '读票到期',
   read_entered: '读流入场', read_left: '读流离场', slot_retired: '撤下槽名',
-  draft_aborted: '撤销草稿', draft_failed: '草稿写入中止', sweep: '回收轮次',
+  draft_aborted: '撤销草稿', draft_failed: '草稿写入中止', append_refused: '分段被拒', sweep: '回收轮次',
   policy_published: '发布策略', policy_restored: '恢复策略', refusal: '请求已拒绝', disk_error: '介质操作失败',
 };
 const bytes = (n) => n.toLocaleString('zh-CN');
@@ -68,6 +68,10 @@ export function slots(list, current, select) {
     cell.append(button);
     for (const value of [states[slot.state], `${bytes(slot.written)} / ${bytes(slot.size)} B`, slot.tickets, slot.readers]) {
       row.insertCell().textContent = value;
+    }
+    if (slot.state === 'draft' && slot.covered !== slot.written) {
+      row.cells[2].title = `已接纳 ${bytes(slot.covered)} 字节，连续前缀 ${bytes(slot.written)} 字节`;
+      row.cells[2].textContent += `（存 ${bytes(slot.covered)}）`;
     }
     return row;
   });

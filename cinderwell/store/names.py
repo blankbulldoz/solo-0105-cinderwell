@@ -1,8 +1,9 @@
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from uuid import uuid4
 
 from cinderwell.faults import Refusal
+from cinderwell.store.coverage import Coverage
 
 
 @dataclass(slots=True)
@@ -15,6 +16,7 @@ class Slot:
     digest: str | None = None
     busy: bool = False
     readers: int = 0
+    coverage: Coverage = field(default_factory=Coverage)
 
     @classmethod
     def create(cls, name, size):
@@ -26,7 +28,8 @@ class Slot:
 
     def public(self):
         return {'id': self.id, 'name': self.name, 'size': self.size,
-                'written': self.written, 'state': self.state, 'sha256': self.digest,
+                'written': self.written, 'covered': self.coverage.count,
+                'state': self.state, 'sha256': self.digest,
                 'busy': self.busy, 'readers': self.readers}
 
 

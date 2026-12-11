@@ -22,7 +22,7 @@ docker run --rm -it -p 127.0.0.1:8769:8769 cinderwell-local
 | 方法 | 路径 | 输入或返回 |
 |---|---|---|
 | `POST` | `/cw/slots` | `name`、`size`，返回草稿身份 `id` |
-| `PUT` | `/cw/drafts/{id}?offset=0` | 原始请求字节，返回已接纳进度 |
+| `PUT` | `/cw/drafts/{id}?offset=0` | 原始请求字节，返回连续前缀 `written` 与已接纳量 `covered` |
 | `POST` | `/cw/drafts/{id}/seal` | 摘要与封存身份 |
 | `POST` | `/cw/drafts/{id}/abort` | 草稿撤销 |
 | `POST` | `/cw/slots/{name}/ticket` | `ttl_ms`，返回读票 `ticket` |
@@ -34,9 +34,11 @@ docker run --rm -it -p 127.0.0.1:8769:8769 cinderwell-local
 | `GET` | `/cw/policy` | 现行策略和代次 |
 | `POST` | `/cw/policy`、`/cw/policy/restore` | `expected` 与完整 `values`，恢复只需 `expected` |
 
-名称采用 1 至 36 个 ASCII 字母、数字、连字符或下划线。单槽可声明 1 字节至 8 MiB。读票期限 100 至 60000 毫秒。安装位置可用 `disk_free` 观察卷总体余量。`charged_bytes` 是服务所有尚未解除的声明保留量，包括草稿、封存和待回收的槽。每个实例的票据和内容只在其生命周期内有效。
+名称采用 1 至 36 个 ASCII 字母、数字、连字符或下划线。单槽可声明 1 字节至 8 MiB。读票期限 100 至 60000 毫秒。
 
-`.project-runtime.json` 列出各公开工作流的复演命令。示例驱动自己的临时服务和临时目录。自动化测试留待后续工作。
+分段可按任意偏移送达：尾段先到时回执中的 `written`（连续前缀）保持不变，`covered` 记录实际留在暂存文件中的字节。重叠段内容相同即幂等接纳；任一处矛盾返回 409 `content_conflict` 与 `conflicts` 区间，整次追加不落盘。封存以 `written` 覆盖声明长度为准。安装位置可用 `disk_free` 观察卷总体余量。`charged_bytes` 是服务所有尚未解除的声明保留量，包括草稿、封存和待回收的槽。每个实例的票据和内容只在其生命周期内有效。
+
+`.project-runtime.json` 列出各公开工作流的复演命令；其中 `out_of_order` 复演尾段先到、留一段最后补、重叠矛盾与按序对照，并与约 12 毫秒一次的 Linux 进程采样及同进程短读同跑。示例驱动自己的临时服务和临时目录。自动化测试留待后续工作。
 
 ## 运行态观察
 

@@ -35,7 +35,9 @@ export function bind(state, refresh, loadPolicy) {
     const chunk = new TextEncoder().encode(new FormData(node).get('chunk'));
     const written = await request(`drafts/${slot.id}?offset=${slot.written}`, 'PUT', chunk);
     node.reset();
-    return `已接纳 ${written.written} 字节。`;
+    return written.written === written.size
+      ? `已接纳 ${written.written} 字节，连续前缀已齐。`
+      : `已接纳 ${written.written} 字节；另有 ${written.covered - written.written} 字节落在后续偏移，待前缀补齐。`;
   });
   button('seal', async () => {
     const slot = await request(`drafts/${selected().id}/seal`, 'POST');

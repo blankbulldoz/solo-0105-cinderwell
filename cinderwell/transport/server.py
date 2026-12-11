@@ -84,7 +84,7 @@ class Endpoint(BaseHTTPRequestHandler):
         except Refusal as exc:
             if self.command != 'GET' or exc.status in (416, 429):
                 spool.events.add('refusal', code=exc.code, status=exc.status)
-            self.error_reply(exc.status, exc.code, str(exc))
+            self.error_reply(exc.status, exc.code, str(exc), exc.facts)
         except TimeoutError:
             self.error_reply(408, 'timeout', '连接读写超时。')
         except ConnectionError:
@@ -93,11 +93,11 @@ class Endpoint(BaseHTTPRequestHandler):
             spool.events.add('disk_error', operation=self.command)
             self.error_reply(503, 'volume_error', '暂存介质当前无法完成操作。')
 
-    def error_reply(self, status, code, message):
+    def error_reply(self, status, code, message, facts=None):
         if self.headers_started:
             return
         try:
-            json_response(self, status, {'error': code, 'message': message})
+            json_response(self, status, {'error': code, 'message': message, **(facts or {})})
         except OSError:
             pass
 

@@ -15,7 +15,8 @@
       "id": "write",
       "purpose": "草稿可见进度、写入和封存的完成边界",
       "paths": [
-        "cinderwell/store/writers.py"
+        "cinderwell/store/writers.py",
+        "cinderwell/store/coverage.py"
       ]
     },
     {
@@ -91,6 +92,25 @@
     }
   ],
   "workflows": [
+    {
+      "id": "out_of_order",
+      "name": "乱序分段与封存边界",
+      "entry": "PUT /cw/drafts/{id}?offset=0",
+      "success": "尾段先到仍不推进可见进度，补前缀后可封存且摘要与原字节一致",
+      "failure": "尾段先到被拒或矛盾重叠写入后污染已接纳前缀",
+      "steps": [
+        "尾段先到／中间段最后补",
+        "可见进度只沿连续前缀推进，封存要求前缀完整",
+        "重叠内容一致即幂等，矛盾整次拒绝且不落盘"
+      ],
+      "module_ids": [
+        "http",
+        "write",
+        "volume",
+        "observing"
+      ],
+      "verification": "python3 examples/walkthrough.py out_of_order && python3 examples/walkthrough.py out_of_order --contrast"
+    },
     {
       "id": "reserve",
       "name": "开槽接纳",
