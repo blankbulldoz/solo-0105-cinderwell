@@ -11,4 +11,6 @@ def snapshot(state):
             slots.append(facts)
         return {'policy': state.editions.current.public(), 'slots': slots,
                 'charged_bytes': state.credits.bytes, 'active_reads': state.credits.reads,
-                'retired_count': len(state.retired), 'instance': state.instance}
+                'retired_count': len(state.retired), 'instance': state.instance,
+                'reservations': {'waiting': len(state.reservations.waiting),
+                                 'held': state.reservations.held()}}

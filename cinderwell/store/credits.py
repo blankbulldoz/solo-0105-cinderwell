@@ -7,8 +7,8 @@ class Credits:
         self.slots = 0
         self.reads = 0
 
-    def require_slot(self, size, policy):
-        if self.slots >= 512 or self.bytes + size > policy.limit_bytes:
+    def require_slot(self, size, policy, held=0):
+        if self.slots >= 512 or self.bytes + held + size > policy.limit_bytes:
             raise Refusal(429, 'space_limit', '暂存占额不足，请等待回收后再接纳。')
 
     def reserve(self, size):

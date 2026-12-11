@@ -41,6 +41,13 @@
       ]
     },
     {
+      "id": "batch",
+      "purpose": "整批预约的排队、账面保留与整批发出",
+      "paths": [
+        "cinderwell/store/reservations.py"
+      ]
+    },
+    {
       "id": "ticket",
       "purpose": "依槽身份保留的票据与到期条件",
       "paths": [
@@ -112,6 +119,28 @@
         "reap"
       ],
       "verification": "python3 examples/walkthrough.py reserve && python3 examples/walkthrough.py reserve --contrast"
+    },
+    {
+      "id": "batch",
+      "name": "整批预约",
+      "entry": "POST /cw/reservations",
+      "success": "等待与整批发出可区分，取消后其他组继续，查询看不到半组新槽",
+      "failure": "后来接纳反复占走已腾给大组的空间，或查询看到半组新槽",
+      "steps": [
+        "额度不足时整批等待",
+        "回收释放按到达顺序记为账面保留",
+        "额度与槽名齐备时整批发出草稿"
+      ],
+      "module_ids": [
+        "http",
+        "batch",
+        "capacity",
+        "index",
+        "volume",
+        "reap",
+        "observing"
+      ],
+      "verification": "python3 examples/walkthrough.py batch && python3 examples/walkthrough.py batch --contrast"
     },
     {
       "id": "append",

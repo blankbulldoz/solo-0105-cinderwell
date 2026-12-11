@@ -9,6 +9,7 @@ from cinderwell.store.credits import Credits
 from cinderwell.store.names import Names
 from cinderwell.store.readers import Readers
 from cinderwell.store.reaper import Reaper
+from cinderwell.store.reservations import Reservations
 from cinderwell.store.tickets import Tickets
 from cinderwell.store.volume import Disk
 from cinderwell.store.writers import Writers
@@ -24,6 +25,7 @@ class Spool:
         self.names = Names()
         self.retired = {}
         self.disk = Disk(root)
+        self.reservations = Reservations(self)
         self.writers = Writers(self)
         self.tickets = Tickets(self)
         self.readers = Readers(self)
@@ -38,6 +40,7 @@ class Spool:
         self.names.detach(slot)
         self.retired[slot.id] = slot
         self.events.add(event, id=slot.id, name=slot.name)
+        self.reservations.grant_pass()
         return slot.public()
 
     def retire(self, name, identity):
@@ -56,5 +59,6 @@ class Spool:
         with self.lock:
             edition = self.editions.update(expected, proposed)
             self.events.add('policy_restored' if restore else 'policy_published', edition=edition.number)
+            self.reservations.grant_pass()
             self.reaper.changed.set()
             return edition.public()

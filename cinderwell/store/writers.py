@@ -12,7 +12,8 @@ class Writers:
         with state.lock:
             if name in state.names.visible:
                 raise Refusal(409, 'name_taken', '这个名字目前已被一个槽占用。')
-            state.credits.require_slot(size, state.editions.current.values)
+            state.credits.require_slot(size, state.editions.current.values,
+                                       state.reservations.held())
             state.disk.create(slot.id)
             state.names.insert(slot)
             state.credits.reserve(size)

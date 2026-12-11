@@ -7,6 +7,10 @@ def command(request, spool, parts, query):
         case 'POST', ['cw', 'slots']:
             data = fields(request, ('name', 'size'))
             return 201, spool.writers.start(data['name'], data['size'])
+        case 'POST', ['cw', 'reservations']:
+            return 201, spool.reservations.create(fields(request, ('slots',))['slots'])
+        case 'POST', ['cw', 'reservations', identity, 'cancel']:
+            return 200, spool.reservations.cancel(identity)
         case 'PUT', ['cw', 'drafts', identity]:
             offset = query_int(query, 'offset', 0)
             return 200, spool.writers.append(identity, offset, body(request, 262144))

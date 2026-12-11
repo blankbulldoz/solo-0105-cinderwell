@@ -22,6 +22,9 @@ docker run --rm -it -p 127.0.0.1:8769:8769 cinderwell-local
 | 方法 | 路径 | 输入或返回 |
 |---|---|---|
 | `POST` | `/cw/slots` | `name`、`size`，返回草稿身份 `id` |
+| `POST` | `/cw/reservations` | `slots` 数组整批预约，返回预约身份与状态 |
+| `GET` | `/cw/reservations`、`/cw/reservations/{id}` | 预约总览与单笔预约状态 |
+| `POST` | `/cw/reservations/{id}/cancel` | 取消仍在等待的预约 |
 | `PUT` | `/cw/drafts/{id}?offset=0` | 原始请求字节，返回已接纳进度 |
 | `POST` | `/cw/drafts/{id}/seal` | 摘要与封存身份 |
 | `POST` | `/cw/drafts/{id}/abort` | 草稿撤销 |
@@ -35,6 +38,8 @@ docker run --rm -it -p 127.0.0.1:8769:8769 cinderwell-local
 | `POST` | `/cw/policy`、`/cw/policy/restore` | `expected` 与完整 `values`，恢复只需 `expected` |
 
 名称采用 1 至 36 个 ASCII 字母、数字、连字符或下划线。单槽可声明 1 字节至 8 MiB。读票期限 100 至 60000 毫秒。安装位置可用 `disk_free` 观察卷总体余量。`charged_bytes` 是服务所有尚未解除的声明保留量，包括草稿、封存和待回收的槽。每个实例的票据和内容只在其生命周期内有效。
+
+整批预约把一组槽名与声明长度视为整体：同组草稿要么整批发出、要么继续等待，任何查询都不会看到半组新槽。预约响应和查询都以 `state` 区分 `waiting` 与 `granted`，后者带回完整的一组草稿身份。回收释放的字节按到达顺序记为等待预约的账面保留（状态中 `reservations.held`），普通开槽和新预约只能动用未被保留的余量；当前未保留的余量不冻结，后来的小组仍可立即成行。槽名在整批发出时才占用，等待期间名字可能被普通开槽占用；等待中的预约可取消，取消后账面保留解除，其他等待组按序补上。已发出的预约不能取消，草稿按既有流程逐个处理。
 
 `.project-runtime.json` 列出各公开工作流的复演命令。示例驱动自己的临时服务和临时目录。自动化测试留待后续工作。
 

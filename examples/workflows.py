@@ -1,4 +1,5 @@
 import hashlib
+from threading import Event, Thread
 from time import monotonic_ns, sleep
 
 from client import wait_for
@@ -7,6 +8,14 @@ from client import wait_for
 SMALL = bytes(range(256)) * 16
 LONG = bytes(range(251)) * 1024
 CHUNK = 4096
+
+BACKDROP = bytes(range(256)) * 16
+RING = bytes(range(256))
+
+
+def wide(shift):
+    ring = RING[shift:] + RING[:shift]
+    return ring * 32
 
 
 def elapsed(start):
@@ -320,3 +329,193 @@ def reconnect(c, edge):
     history = [e for e in c.get('events')['events'] if e['kind'] == 'read_left']
     assert history[-2]['result'] == ('peer_closed' if edge else 'complete')
     return {'previous': history[-2]['result'], 'bytes_redelivered': len(second), 'round_ms': elapsed(start)}
+
+
+def backdrop_reads(client, token, halt, tally, errors):
+    while not halt.is_set():
+        try:
+            if client.pull(token, '?start=0&end=64') != BACKDROP[:64]:
+                errors.append('backdrop_mismatch')
+                return
+            tally[0] += 1
+        except Exception as exc:
+            errors.append(repr(exc))
+            return
+
+
+def process_samples(client, halt, samples, errors):
+    while not halt.is_set():
+        try:
+            start = monotonic_ns()
+            client.get('process')
+            samples.append((monotonic_ns() - start) / 1_000_000)
+        except Exception as exc:
+            errors.append(repr(exc))
+            return
+        sleep(0.002)
+
+
+def percentile(samples, ratio=0.95):
+    ordered = sorted(samples)
+    return ordered[min(len(ordered) - 1, int(ratio * len(ordered)))]
+
+
+def assert_wholes(status, groups):
+    states = {slot['id']: slot['state'] for slot in status['slots']}
+    for label, ids in groups.items():
+        live = sum(1 for identity in ids if states.get(identity) not in (None, 'retired'))
+        assert live in (0, len(ids)), (label, live)
+
+
+def batch_calm(c):
+    groups = {}
+    old_a = c.sealed('calm-old-a', wide(0))
+    old_b = c.sealed('calm-old-b', wide(32))
+    ticket_a, ticket_b = c.ticket(old_a['name']), c.ticket(old_b['name'])
+    c.retire(old_a)
+    c.retire(old_b)
+    made = c.post('reservations', {'slots': [{'name': 'calm-x', 'size': 8192},
+                                             {'name': 'calm-y', 'size': 8192}]}, 201)
+    rid = made['reservation']
+    assert made['state'] == 'waiting'
+    assert c.get(f'reservations/{rid}')['state'] == 'waiting'
+    assert c.pull(ticket_a) == wide(0)
+    assert c.pull(ticket_b) == wide(32)
+    c.close(ticket_a)
+    c.close(ticket_b)
+    first = c.post('reap')
+    assert len(first['removed']) == 1 and not first['granted']
+    assert c.get(f'reservations/{rid}')['state'] == 'waiting'
+    second = c.post('reap')
+    assert len(second['removed']) == 1 and second['granted'] == [rid]
+    confirm = monotonic_ns()
+    info = c.get(f'reservations/{rid}')
+    assert info['state'] == 'granted' and len(info['drafts']) == 2
+    for draft, shift in zip(info['drafts'], (64, 96)):
+        c.put(draft, wide(shift))
+        assert c.post(f'drafts/{draft["id"]}/seal')['state'] == 'sealed'
+    groups[rid] = tuple(draft['id'] for draft in info['drafts'])
+    status = c.get('status')
+    assert_wholes(status, groups)
+    names = {slot['name']: slot for slot in status['slots']}
+    assert names['calm-x']['state'] == names['calm-y']['state'] == 'sealed'
+    grant_ms = elapsed(confirm)
+    assert grant_ms <= 250, grant_ms
+    assert c.post(f'reservations/{rid}/cancel', status=409)['error'] == 'reservation_granted'
+    for draft in info['drafts']:
+        c.retire(draft)
+    assert len(c.post('reap')['removed']) == 1
+    assert len(c.post('reap')['removed']) == 1
+    assert c.get('status')['charged_bytes'] == len(BACKDROP)
+    return grant_ms
+
+
+def batch_contended(c):
+    groups = {}
+    old_a = c.sealed('busy-old-a', wide(128))
+    old_b = c.sealed('busy-old-b', wide(160))
+    ticket_a, ticket_b = c.ticket(old_a['name']), c.ticket(old_b['name'])
+    c.retire(old_a)
+    c.retire(old_b)
+    big = c.post('reservations', {'slots': [{'name': 'merge-a', 'size': 8192},
+                                            {'name': 'merge-b', 'size': 8192}]}, 201)
+    rid = big['reservation']
+    assert big['state'] == 'waiting'
+    head = c.post('reservations', {'slots': [{'name': 's1-a', 'size': 2048},
+                                             {'name': 's1-b', 'size': 2048}]}, 201)
+    assert head['state'] == 'granted' and len(head['drafts']) == 2
+    groups[head['reservation']] = tuple(draft['id'] for draft in head['drafts'])
+    small_ids = []
+    for label in ('s2', 's3'):
+        later = c.post('reservations', {'slots': [{'name': f'{label}-a', 'size': 2048},
+                                                  {'name': f'{label}-b', 'size': 2048}]}, 201)
+        assert later['state'] == 'waiting'
+        small_ids.append(later['reservation'])
+    assert c.pull(ticket_a) == wide(128)
+    assert c.pull(ticket_b) == wide(160)
+    c.close(ticket_a)
+    c.close(ticket_b)
+    first = c.post('reap')
+    assert len(first['removed']) == 1 and not first['granted']
+    assert c.get(f'reservations/{rid}')['state'] == 'waiting'
+    assert c.draft('sneak', 2048, 429)['error'] == 'space_limit'
+    tail = c.post('reservations', {'slots': [{'name': 's4-a', 'size': 2048},
+                                             {'name': 's4-b', 'size': 2048}]}, 201)
+    assert tail['state'] == 'waiting'
+    small_ids.append(tail['reservation'])
+    second = c.post('reap')
+    assert len(second['removed']) == 1 and second['granted'] == [rid]
+    confirm = monotonic_ns()
+    info = c.get(f'reservations/{rid}')
+    assert info['state'] == 'granted' and len(info['drafts']) == 2
+    for draft, shift in zip(info['drafts'], (192, 224)):
+        c.put(draft, wide(shift))
+        assert c.post(f'drafts/{draft["id"]}/seal')['state'] == 'sealed'
+    groups[rid] = tuple(draft['id'] for draft in info['drafts'])
+    status = c.get('status')
+    assert_wholes(status, groups)
+    assert all(c.get(f'reservations/{small}')['state'] == 'waiting' for small in small_ids)
+    grant_ms = elapsed(confirm)
+    assert grant_ms <= 250, grant_ms
+    for draft in info['drafts']:
+        c.retire(draft)
+    drained = [c.post('reap'), c.post('reap')]
+    assert drained[0]['granted'] == small_ids[:2]
+    assert drained[1]['granted'] == small_ids[2:]
+    for small in small_ids:
+        view = c.get(f'reservations/{small}')
+        assert view['state'] == 'granted' and len(view['drafts']) == 2
+        groups[small] = tuple(draft['id'] for draft in view['drafts'])
+    assert_wholes(c.get('status'), groups)
+    rival = c.post('reservations', {'slots': [{'name': 'merge-c', 'size': 8192},
+                                              {'name': 'merge-d', 'size': 8192}]}, 201)
+    assert rival['state'] == 'waiting'
+    blocker = c.draft('merge-c', 4096)
+    queued = c.post('reservations', {'slots': [{'name': 's5-a', 'size': 2048},
+                                               {'name': 's5-b', 'size': 2048}]}, 201)
+    assert queued['state'] == 'waiting'
+    cancelled = c.post(f'reservations/{rival["reservation"]}/cancel')
+    assert cancelled['state'] == 'cancelled'
+    assert c.post(f'reservations/{rival["reservation"]}/cancel')['state'] == 'cancelled'
+    assert c.get(f'reservations/{queued["reservation"]}')['state'] == 'waiting'
+    c.post(f'drafts/{blocker["id"]}/abort')
+    sweep = c.post('reap')
+    assert sweep['granted'] == [queued['reservation']]
+    view = c.get(f'reservations/{queued["reservation"]}')
+    assert view['state'] == 'granted' and len(view['drafts']) == 2
+    groups[queued['reservation']] = tuple(draft['id'] for draft in view['drafts'])
+    assert_wholes(c.get('status'), groups)
+    return grant_ms, rival['reservation']
+
+
+def batch(c, edge):
+    assert c.post('reservations', {'slots': []}, 400)['error'] == 'bad_group'
+    assert c.post('reservations', {'slots': [{'name': 'twin', 'size': 8},
+                                             {'name': 'twin', 'size': 8}]}, 400)['error'] == 'bad_name'
+    assert c.get('reservations/absent', 404)['error'] == 'reservation_missing'
+    paced(c, limit_bytes=24576, reap_items=1)
+    c.sealed('backdrop', BACKDROP)
+    token = c.ticket('backdrop', 60000)
+    halt = Event()
+    tally, samples, errors = [0], [], []
+    workers = [Thread(target=backdrop_reads, args=(c, token, halt, tally, errors), daemon=True)
+               for _ in range(3 if edge else 1)]
+    workers.append(Thread(target=process_samples, args=(c, halt, samples, errors), daemon=True))
+    for worker in workers:
+        worker.start()
+    try:
+        calm_ms = batch_calm(c)
+        contended_ms, cancelled = batch_contended(c)
+    finally:
+        halt.set()
+        for worker in workers:
+            worker.join()
+    assert not errors, errors
+    assert tally[0] > 0
+    assert c.pull(token, '?start=0&end=64') == BACKDROP[:64]
+    assert len(samples) >= 20
+    p95 = percentile(samples)
+    assert p95 <= 60, p95
+    return {'calm_ms': calm_ms, 'contended_ms': contended_ms, 'cancelled': cancelled,
+            'process_p95_ms': round(p95, 3), 'backdrop_reads': tally[0],
+            'process_samples': len(samples)}

@@ -32,6 +32,7 @@ class Reaper:
             now = monotonic_ns()
             state.tickets.prune(now)
             removed, failed = [], []
+            freed = 0
             for slot in tuple(state.retired.values()):
                 if len(removed) + len(failed) >= edition.values.reap_items:
                     break
@@ -45,8 +46,13 @@ class Reaper:
                 del state.retired[slot.id]
                 del state.names.by_id[slot.id]
                 state.credits.release(slot.size)
+                freed += slot.size
                 removed.append(slot.id)
+            if freed:
+                state.reservations.earn(freed)
+            granted = state.reservations.grant_pass()
             if removed or failed:
                 state.events.add('sweep', edition=edition.number, removed=removed, failed=failed)
             return {'edition': edition.number, 'removed': removed, 'failed': failed,
-                    'remaining': len(state.retired), 'charged_bytes': state.credits.bytes}
+                    'granted': granted, 'remaining': len(state.retired),
+                    'charged_bytes': state.credits.bytes}
