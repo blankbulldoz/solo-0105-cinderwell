@@ -59,6 +59,26 @@
           <div class="actions"><button class="primary">读取并保存</button><button id="close" type="button">关闭读票</button></div>
         </form>
       </section>
+      <section class="panel relay" aria-labelledby="relay-heading">
+        <header><div><h2 id="relay-heading">接力消费进度</h2><p>分段确认是唯一可信的消费位置；可靠续读起点取已确认连续前缀末端。</p></div><span class="subtle" id="relay-state">未查询</span></header>
+        <div class="controls">
+          <form id="relay-query" class="inline">
+            <label class="grow">原票 token<input id="relay-ticket" name="ticket" autocomplete="off" spellcheck="false" placeholder="粘贴 /cw/read 读票 token" required></label>
+            <button class="primary">查询续读起点</button>
+          </form>
+          <div class="actions"><button id="relay-use-current" type="button">使用当前签发的读票</button></div>
+          <div id="relay-view" class="relay-view" hidden></div>
+          <form id="relay-ack" class="relay-ack-form">
+            <div class="relay-ack-grid">
+              <label>段起点<input name="start" type="number" min="0" required placeholder="0"></label>
+              <label>段终点（不含）<input name="end" type="number" min="1" required placeholder="16384"></label>
+              <label>工人标识<input name="worker" maxlength="64" placeholder="w2"></label>
+              <label>幂等键（可选）<input name="key" maxlength="128" placeholder="w2-gap-16-32k"></label>
+            </div>
+            <div class="actions"><button class="primary">确认该分段</button></div>
+          </form>
+        </div>
+      </section>
       <section class="panel" aria-labelledby="policy-heading">
         <header><div><h2 id="policy-heading">在线策略</h2><p id="edit-edition">正在读取当前代次</p></div><button id="reload" type="button">装载现行值</button></header>
         <form id="policy" class="controls" autocomplete="off">

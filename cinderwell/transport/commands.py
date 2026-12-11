@@ -1,4 +1,4 @@
-from cinderwell.transport.inputs import body, fields, integer, query_int
+from cinderwell.transport.inputs import body, fields, integer, json_object, query_int
 
 
 def command(request, spool, parts, query):
@@ -21,6 +21,13 @@ def command(request, spool, parts, query):
             return 200, spool.retire(name, fields(request, ('id',))['id'])
         case 'POST', ['cw', 'read', ticket, 'close']:
             return 200, spool.tickets.close(ticket)
+        case 'POST', ['cw', 'read', ticket, 'progress', 'ack']:
+            data = json_object(request)
+            if 'segments' in data:
+                snapshot, acks = spool.progress.acknowledge_batch(ticket, data['segments'])
+                return 200, {'progress': snapshot, 'acks': acks}
+            snapshot, ack, replayed = spool.progress.acknowledge(ticket, data)
+            return 200, {'progress': snapshot, 'ack': ack, 'replayed': replayed}
         case 'POST', ['cw', 'reap']:
             return 200, spool.reaper.sweep()
         case 'POST', ['cw', 'policy']:

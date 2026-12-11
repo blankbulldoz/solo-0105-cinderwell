@@ -57,6 +57,18 @@
       ]
     },
     {
+      "id": "progress",
+      "purpose": "两工人接力的分段确认并集、已确认连续前缀续读起点与未确认缺口",
+      "paths": [
+        "cinderwell/store/progress.py",
+        "cinderwell/transport/commands.py",
+        "cinderwell/transport/server.py",
+        "examples/relay_flow.py",
+        "examples/relay_handoff.py",
+        "tests/test_relay_progress.py"
+      ]
+    },
+    {
       "id": "reap",
       "purpose": "撤名队筛选、有界删除与占额解除",
       "paths": [
@@ -419,6 +431,31 @@
         "policy"
       ],
       "verification": "python3 examples/walkthrough.py reconnect && python3 examples/walkthrough.py reconnect --contrast"
+    },
+    {
+      "id": "relay",
+      "name": "两工人接力消费进度",
+      "entry": "GET /cw/read/{ticket}/progress；POST /cw/read/{ticket}/progress/ack",
+      "success": "接班者从 16 KiB 续读，补齐 16-32 KiB 后连续前缀到达 48 KiB，最终 257024 字节与分段确认逐项对账一致",
+      "failure": "迟到旧工人确认或 socket 中断使已确认连续前缀回退、未证实缺口被越过，或交班同名换内容后接班者读错槽身份",
+      "steps": [
+        "257024 字节封存槽，策略固定 4 KiB 分块、每块 8 ms，交班前至少一次中途断连",
+        "第一位工人处理并确认 [0,16 KiB) 与 [32,48 KiB) 两段",
+        "接班请求查到 resume=16384（同进程查询<=200ms，/cw/process p95<=60ms）",
+        "交班撤名并以同名槽换上不同内容，原票继续读原身份",
+        "碰撞工况并发迟到幂等确认与缺口读中断，连续前缀不回退、缺口不被越过",
+        "接班者补齐 [16,32 KiB) 后 resume=49152，再读 [48 KiB,257024) 并确认，全槽对账"
+      ],
+      "module_ids": [
+        "progress",
+        "ticket",
+        "stream",
+        "index",
+        "volume",
+        "observing",
+        "http"
+      ],
+      "verification": "python3 examples/relay_handoff.py && python3 examples/walkthrough.py relay && python3 examples/walkthrough.py relay --contrast && python3 -m unittest discover -s tests"
     }
   ],
   "complexity": {

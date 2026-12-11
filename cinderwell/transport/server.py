@@ -71,6 +71,9 @@ class Endpoint(BaseHTTPRequestHandler):
                         send_window(self, spool, ticket, query_int(target.query, 'start'),
                                     query_int(target.query, 'end'))
                         return
+                    case ['cw', 'read', ticket, 'progress']:
+                        json_response(self, 200, spool.progress.snapshot(ticket))
+                        return
                 observation = observe(spool, target.path, target.query)
                 if observation is not None:
                     json_response(self, 200, observation)

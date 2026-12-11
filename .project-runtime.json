@@ -75,6 +75,18 @@
     {
       "workflow_id": "reconnect",
       "command": "python3 examples/walkthrough.py reconnect && python3 examples/walkthrough.py reconnect --contrast"
+    },
+    {
+      "workflow_id": "relay",
+      "command": "python3 examples/walkthrough.py relay && python3 examples/walkthrough.py relay --contrast"
+    },
+    {
+      "workflow_id": "relay-handoff",
+      "command": "python3 examples/relay_handoff.py"
+    },
+    {
+      "workflow_id": "relay-tests",
+      "command": "python3 -m unittest discover -s tests -v"
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { request, save } from './client.js';
-import { el, notice } from './paint.js';
+import { el, notice, relayProgress } from './paint.js';
 
 export function bind(state, refresh, loadPolicy) {
   let busy = false;
@@ -66,6 +66,35 @@ export function bind(state, refresh, loadPolicy) {
     const slot = selected();
     await request(`slots/${slot.name}/retire`, 'POST', { id: slot.id });
     return '槽名已撤下，原读票可继续使用。';
+  });
+  form('relay-query', async (node) => {
+    const ticket = String(new FormData(node).get('ticket') || '').trim();
+    const data = await request(`read/${encodeURIComponent(ticket)}/progress`);
+    relayProgress(data);
+    return `可靠续读起点 ${data.resume} 字节（${(data.resume / 1024).toFixed(1)} KiB）。`;
+  });
+  button('relay-use-current', async () => {
+    if (!state.ticket) throw new Error('请先在槽位操作中签发读票。');
+    el('relay-ticket').value = state.ticket.ticket;
+    const data = await request(`read/${state.ticket.ticket}/progress`);
+    relayProgress(data);
+    return '已载入当前读票的接力消费进度。';
+  });
+  form('relay-ack', async (node) => {
+    const formData = new FormData(node);
+    const ticket = el('relay-ticket').value.trim();
+    if (!ticket) throw new Error('请先查询或填入接力读票 token。');
+    const payload = {
+      start: Number(formData.get('start')),
+      end: Number(formData.get('end')),
+      worker: String(formData.get('worker') || '').trim() || null,
+    };
+    const key = String(formData.get('key') || '').trim();
+    if (key) payload.key = key;
+    const result = await request(`read/${encodeURIComponent(ticket)}/progress/ack`, 'POST', payload);
+    relayProgress(result.progress);
+    node.reset();
+    return `已确认 [${payload.start}, ${payload.end})，连续前缀推进到 ${result.progress.resume} 字节。`;
   });
   button('reap', async () => {
     const result = await request('reap', 'POST');

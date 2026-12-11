@@ -320,3 +320,32 @@ def reconnect(c, edge):
     history = [e for e in c.get('events')['events'] if e['kind'] == 'read_left']
     assert history[-2]['result'] == ('peer_closed' if edge else 'complete')
     return {'previous': history[-2]['result'], 'bytes_redelivered': len(second), 'round_ms': elapsed(start)}
+
+
+def relay(c, edge):
+    """两工人接力消费进度：正常交班（默认）或碰撞交班（--contrast）。
+
+    同一份流程的严格同进程计时验收见 examples/relay_handoff.py；这里经由
+    walkthrough 的子进程服务复演同一组不变量。
+    """
+    import relay_flow
+
+    report = relay_flow.run_relay(c, 'chaos' if edge else 'normal')
+    sampling = relay_flow.measure_process_p95(c, 61)
+    assert sampling['p95_ms'] <= relay_flow.PROCESS_P95_LIMIT_MS
+    return {
+        'mode': report['mode'],
+        'slot_size': report['size'],
+        'pre_handoff_interrupt': report['pre_handoff_interrupt']['result'],
+        'interrupt_before_handoff': report['pre_handoff_interrupt']['before_handoff'],
+        'resume_after_worker1': report['worker1']['prefix_resume'],
+        'resume_lookup_ms': report['handoff']['resume_lookup_ms'],
+        'resume_within_200ms': report['handoff']['within_200ms'],
+        'late_replays': report.get('collision', {}).get('late_replays', 0),
+        'resume_after_gap_fill': report['successor']['resume_after_gap'],
+        'final_resume': report['successor']['final_resume'],
+        'bytes_and_acks_reconcile': report['reconciliation']['all_bytes_match'],
+        'prefix_monotonic': report['reconciliation']['resume_monotonic'],
+        'process_p95_ms': sampling['p95_ms'],
+        'process_p95_within_60ms': sampling['p95_ms'] <= relay_flow.PROCESS_P95_LIMIT_MS,
+    }

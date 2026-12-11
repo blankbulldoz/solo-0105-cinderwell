@@ -6,6 +6,7 @@ const kinds = {
   read_entered: '读流入场', read_left: '读流离场', slot_retired: '撤下槽名',
   draft_aborted: '撤销草稿', draft_failed: '草稿写入中止', sweep: '回收轮次',
   policy_published: '发布策略', policy_restored: '恢复策略', refusal: '请求已拒绝', disk_error: '介质操作失败',
+  progress_acked: '分段消费确认', progress_ack_batch: '批量消费确认',
 };
 const bytes = (n) => n.toLocaleString('zh-CN');
 
@@ -114,4 +115,80 @@ export function journal(data) {
 export function policyForm(policy) {
   for (const [key, value] of Object.entries(policy.values)) el('policy').elements.namedItem(key).value = value;
   el('edit-edition').textContent = `以第 ${policy.edition} 代为发布前置条件`;
+}
+
+const kib = (n) => `${(n / 1024).toLocaleString('zh-CN', { maximumFractionDigits: 1 })} KiB`;
+
+function rangeChips(ranges, className) {
+  const wrap = document.createElement('div');
+  wrap.className = 'range-chips';
+  if (!ranges.length) {
+    const empty = document.createElement('span');
+    empty.className = 'subtle';
+    empty.textContent = '无';
+    wrap.append(empty);
+    return wrap;
+  }
+  for (const range of ranges) {
+    const chip = document.createElement('span');
+    chip.className = `chip ${className}`;
+    chip.textContent = `[${bytes(range.start)}, ${bytes(range.end)}) · ${kib(range.end - range.start)}`;
+    wrap.append(chip);
+  }
+  return wrap;
+}
+
+export function relayProgress(data) {
+  const view = el('relay-view');
+  view.hidden = false;
+  el('relay-state').textContent = data.complete ? '全槽已确认' : `已确认 ${bytes(data.acked_bytes)} / ${bytes(data.size)} B`;
+  view.replaceChildren();
+
+  const head = document.createElement('div');
+  head.className = 'relay-head';
+  const label = document.createElement('span');
+  label.className = 'subtle';
+  label.textContent = '可靠续读起点 resume';
+  const value = document.createElement('strong');
+  value.textContent = `${bytes(data.resume)} B`;
+  const via = document.createElement('span');
+  via.className = 'subtle';
+  via.textContent = kib(data.resume);
+  const badge = document.createElement('span');
+  badge.className = `relay-badge ${data.complete ? 'done' : ''}`;
+  badge.textContent = data.complete ? '连续前缀已覆盖全槽' : '缺口未证实前不得越过';
+  head.append(label, value, via, badge);
+  view.append(head);
+
+  const identity = document.createElement('p');
+  identity.className = 'subtle';
+  identity.textContent = `槽身份 ${data.id} · 摘要 ${data.sha256?.slice(0, 16) || '—'}… · 票据 ${data.ticket.slice(0, 10)}`;
+  view.append(identity);
+
+  const confirmedTitle = document.createElement('div');
+  confirmedTitle.className = 'relay-line-label';
+  confirmedTitle.textContent = '已确认区间（并集，乱序确认可合并）';
+  view.append(confirmedTitle, rangeChips(data.confirmed, 'ok'));
+
+  const gapTitle = document.createElement('div');
+  gapTitle.className = 'relay-line-label';
+  gapTitle.textContent = '未确认缺口（socket 发送量不算确认）';
+  view.append(gapTitle, rangeChips(data.gaps, 'gap'));
+
+  if (data.acks?.length) {
+    const list = document.createElement('div');
+    list.className = 'relay-acks';
+    for (const ack of [...data.acks].reverse().slice(0, 12)) {
+      const row = document.createElement('div');
+      row.className = 'relay-ack-row';
+      const who = document.createElement('span');
+      who.textContent = `#${ack.seq} ${ack.worker || '未署名'}`;
+      const range = document.createElement('span');
+      range.className = 'mono';
+      range.textContent = `[${ack.start}, ${ack.end})`;
+      row.append(who, range);
+      list.append(row);
+    }
+    view.append(list);
+  }
 }

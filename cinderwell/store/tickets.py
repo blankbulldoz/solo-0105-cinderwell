@@ -36,6 +36,7 @@ class Tickets:
         ticket = self.active.pop(token, None)
         if ticket is None:
             return None
+        self.state.progress.forget_ticket(token)
         slot_tickets = self.by_slot[ticket.slot_id]
         slot_tickets.remove(token)
         if not slot_tickets:

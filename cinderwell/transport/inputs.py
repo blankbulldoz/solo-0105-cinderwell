@@ -19,12 +19,19 @@ def body(request, max_size):
 
 
 def fields(request, required):
-    try:
-        value = json.loads(body(request, 8192))
-    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
-        raise Refusal(400, 'bad_json', '请求体须为 JSON 对象。') from exc
+    value = json_object(request)
     if not isinstance(value, dict) or set(value) != set(required):
         raise Refusal(400, 'bad_fields', '请求字段与入口约定不符。')
+    return value
+
+
+def json_object(request, max_size=8192):
+    try:
+        value = json.loads(body(request, max_size))
+    except (UnicodeDecodeError, json.JSONDecodeError) as exc:
+        raise Refusal(400, 'bad_json', '请求体须为 JSON 对象。') from exc
+    if not isinstance(value, dict):
+        raise Refusal(400, 'bad_json', '请求体须为 JSON 对象。')
     return value
 
 

@@ -12,4 +12,6 @@ def observe(spool, path, query):
         return spool.events.since(query_int(query, 'after', 0))
     if path == '/cw/policy':
         return spool.policy()
+    if path == '/cw/progress':
+        return {'boards': spool.progress.list_snapshots()}
     return None

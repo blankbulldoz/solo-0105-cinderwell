@@ -7,6 +7,7 @@ from cinderwell.control.policy import Policy
 from cinderwell.faults import Refusal
 from cinderwell.store.credits import Credits
 from cinderwell.store.names import Names
+from cinderwell.store.progress import ProgressBoard
 from cinderwell.store.readers import Readers
 from cinderwell.store.reaper import Reaper
 from cinderwell.store.tickets import Tickets
@@ -24,6 +25,7 @@ class Spool:
         self.names = Names()
         self.retired = {}
         self.disk = Disk(root)
+        self.progress = ProgressBoard(self)
         self.writers = Writers(self)
         self.tickets = Tickets(self)
         self.readers = Readers(self)
