@@ -1,4 +1,5 @@
-from cinderwell.transport.inputs import body, fields, integer, query_int
+from cinderwell.transport.append import handle_append
+from cinderwell.transport.inputs import fields, integer
 
 
 def command(request, spool, parts, query):
@@ -8,8 +9,7 @@ def command(request, spool, parts, query):
             data = fields(request, ('name', 'size'))
             return 201, spool.writers.start(data['name'], data['size'])
         case 'PUT', ['cw', 'drafts', identity]:
-            offset = query_int(query, 'offset', 0)
-            return 200, spool.writers.append(identity, offset, body(request, 262144))
+            return handle_append(request, spool, identity, query)
         case 'POST', ['cw', 'drafts', identity, 'seal']:
             return 200, spool.writers.seal(identity)
         case 'POST', ['cw', 'drafts', identity, 'abort']:

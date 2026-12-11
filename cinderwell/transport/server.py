@@ -7,6 +7,7 @@ from cinderwell.transport.assets import maybe_asset
 from cinderwell.transport.commands import command
 from cinderwell.transport.inputs import query_int
 from cinderwell.transport.observe import observe
+from cinderwell.transport.receipts_api import receipt_collection, receipt_credential
 from cinderwell.transport.responses import json_response
 from cinderwell.transport.streams import send_window
 
@@ -71,6 +72,22 @@ class Endpoint(BaseHTTPRequestHandler):
                         send_window(self, spool, ticket, query_int(target.query, 'start'),
                                     query_int(target.query, 'end'))
                         return
+                    case ['cw', 'receipts'] | ['cw', 'credentials'] | ['cw', 'write-receipts']:
+                        json_response(self, 200, receipt_collection(spool, target.query))
+                        return
+                    case ['cw', 'receipts', key] | ['cw', 'credentials', key] \
+                            | ['cw', 'write-receipts', key] | ['cw', 'receipt', key]:
+                        json_response(self, 200, receipt_credential(spool, key))
+                        return
+                    case ['cw', 'drafts', slot_id, 'receipts'] | ['cw', 'drafts', slot_id, 'writes']:
+                        json_response(self, 200,
+                                      receipt_collection(spool, target.query, scope_slot=slot_id))
+                        return
+                    case ['cw', 'drafts', slot_id, 'receipts', key] \
+                            | ['cw', 'drafts', slot_id, 'writes', key]:
+                        json_response(self, 200,
+                                      receipt_credential(spool, key, scope_slot=slot_id))
+                        return
                 observation = observe(spool, target.path, target.query)
                 if observation is not None:
                     json_response(self, 200, observation)
@@ -80,11 +97,13 @@ class Endpoint(BaseHTTPRequestHandler):
             reply = command(self, spool, parts, target.query)
             if reply is None:
                 raise Refusal(404, 'route_missing', '该操作入口不存在。')
-            json_response(self, *reply)
+            status, payload = reply[0], reply[1]
+            headers = reply[2] if len(reply) > 2 else None
+            json_response(self, status, payload, headers=headers)
         except Refusal as exc:
             if self.command != 'GET' or exc.status in (416, 429):
                 spool.events.add('refusal', code=exc.code, status=exc.status)
-            self.error_reply(exc.status, exc.code, str(exc))
+            self.error_reply(exc.status, exc.code, str(exc), exc.headers, exc.details)
         except TimeoutError:
             self.error_reply(408, 'timeout', '连接读写超时。')
         except ConnectionError:
@@ -93,11 +112,14 @@ class Endpoint(BaseHTTPRequestHandler):
             spool.events.add('disk_error', operation=self.command)
             self.error_reply(503, 'volume_error', '暂存介质当前无法完成操作。')
 
-    def error_reply(self, status, code, message):
+    def error_reply(self, status, code, message, headers=None, details=None):
         if self.headers_started:
             return
+        payload = {'error': code, 'message': message}
+        if details:
+            payload.update(details)
         try:
-            json_response(self, status, {'error': code, 'message': message})
+            json_response(self, status, payload, headers=headers)
         except OSError:
             pass
 

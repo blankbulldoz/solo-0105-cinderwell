@@ -16,20 +16,23 @@ class Client:
     def __init__(self, port):
         self.port = port
 
-    def begin(self, method, path, data=None):
+    def begin(self, method, path, data=None, headers=None):
         connection = http.client.HTTPConnection('127.0.0.1', self.port, timeout=4)
         if isinstance(data, dict):
             data = json.dumps(data).encode()
         try:
-            connection.request(method, '/cw/' + path, body=data)
+            if headers:
+                connection.request(method, '/cw/' + path, body=data, headers=headers)
+            else:
+                connection.request(method, '/cw/' + path, body=data)
             reply = connection.getresponse()
         except BaseException:
             connection.close()
             raise
         return connection, reply
 
-    def call(self, method, path, data=None, status=200):
-        connection, reply = self.begin(method, path, data)
+    def call(self, method, path, data=None, status=200, headers=None):
+        connection, reply = self.begin(method, path, data, headers)
         try:
             payload = reply.read()
             if reply.getheader('Content-Type', '').startswith('application/json'):

@@ -12,6 +12,6 @@ def respond(request, status, payload, mime, headers=None):
     request.wfile.write(payload)
 
 
-def json_response(request, status, value):
+def json_response(request, status, value, headers=None):
     respond(request, status, json.dumps(value, ensure_ascii=False).encode(),
-            'application/json; charset=utf-8')
+            'application/json; charset=utf-8', headers)

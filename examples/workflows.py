@@ -282,20 +282,14 @@ def events(c, edge):
 
 
 def receipts(c, edge):
-    slot = c.draft('ambiguous', 2 * len(SMALL))
-    start = monotonic_ns()
-    connection, reply = c.begin('PUT', f'drafts/{slot["id"]}?offset=0', SMALL)
-    if not edge:
-        assert reply.read()
-    reply.close()
-    connection.close()
-    observed = c.get('status')['slots'][0]['written']
-    result = c.put(slot, SMALL[::-1] if edge else SMALL, 0, 409)
-    c.put(slot, SMALL[::-1], offset=len(SMALL))
-    c.post(f'drafts/{slot["id"]}/seal')
-    assert c.pull(c.ticket(slot['name'])) == SMALL + SMALL[::-1]
-    return {'observed': observed, 'retry': result['error'], 'original_reply_discarded': edge,
-            'round_ms': elapsed(start)}
+    # r004：完整的可查询分段写入凭证验收（双工竞争 / 重放 / 标识复用 /
+    # 半体断连对照 / 无关槽并发下载 / 200 ms 与 p95 60 ms 闸门）。
+    from receipt_drill import run_drill
+    result = run_drill(c, contrast=bool(edge))
+    result['original_reply_discarded'] = True
+    result['retry'] = 'request_reused+write_position'
+    result['round_ms'] = result['elapsed_ms']
+    return result
 
 
 def reconnect(c, edge):

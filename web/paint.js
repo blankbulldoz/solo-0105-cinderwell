@@ -6,6 +6,9 @@ const kinds = {
   read_entered: '读流入场', read_left: '读流离场', slot_retired: '撤下槽名',
   draft_aborted: '撤销草稿', draft_failed: '草稿写入中止', sweep: '回收轮次',
   policy_published: '发布策略', policy_restored: '恢复策略', refusal: '请求已拒绝', disk_error: '介质操作失败',
+  receipt_accepted: '凭证·原请求接纳', receipt_replayed: '凭证·重放命中',
+  receipt_contended: '凭证·争用失败', receipt_reused: '凭证·标识复用',
+  receipt_incomplete: '凭证·请求截断', receipt_rejected: '凭证·请求拒绝',
 };
 const bytes = (n) => n.toLocaleString('zh-CN');
 

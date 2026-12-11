@@ -9,6 +9,7 @@ from cinderwell.store.credits import Credits
 from cinderwell.store.names import Names
 from cinderwell.store.readers import Readers
 from cinderwell.store.reaper import Reaper
+from cinderwell.store.receipts import ReceiptLedger
 from cinderwell.store.tickets import Tickets
 from cinderwell.store.volume import Disk
 from cinderwell.store.writers import Writers
@@ -24,6 +25,7 @@ class Spool:
         self.names = Names()
         self.retired = {}
         self.disk = Disk(root)
+        self.receipts = ReceiptLedger()
         self.writers = Writers(self)
         self.tickets = Tickets(self)
         self.readers = Readers(self)

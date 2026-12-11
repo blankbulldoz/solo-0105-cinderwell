@@ -1,5 +1,6 @@
 import { bind } from './actions.js';
 import { request } from './client.js';
+import { bindReceipts } from './receipts.js';
 import { connection, journal, meters, policyForm, processSample, selection, slots } from './paint.js';
 
 const state = { status: null, ticket: null, selected: null, editEdition: null };
@@ -41,5 +42,6 @@ function refresh() {
 }
 
 bind(state, refresh, loadPolicy);
+bindReceipts();
 refresh();
 setInterval(refresh, 1400);

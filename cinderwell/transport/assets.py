@@ -11,6 +11,7 @@ ASSETS = {
     '/cw/client.js': ('client.js', 'text/javascript; charset=utf-8'),
     '/cw/paint.js': ('paint.js', 'text/javascript; charset=utf-8'),
     '/cw/actions.js': ('actions.js', 'text/javascript; charset=utf-8'),
+    '/cw/receipts.js': ('receipts.js', 'text/javascript; charset=utf-8'),
     '/cw/main.js': ('main.js', 'text/javascript; charset=utf-8'),
 }
 

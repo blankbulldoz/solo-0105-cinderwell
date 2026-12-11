@@ -32,10 +32,15 @@ export function bind(state, refresh, loadPolicy) {
   });
   form('append', async (node) => {
     const slot = selected();
-    const chunk = new TextEncoder().encode(new FormData(node).get('chunk'));
-    const written = await request(`drafts/${slot.id}?offset=${slot.written}`, 'PUT', chunk);
+    const formData = new FormData(node);
+    const chunk = new TextEncoder().encode(formData.get('chunk'));
+    const requestId = String(formData.get('request_id') || '').trim();
+    const headers = requestId ? { 'X-Cinder-Request-Id': requestId } : undefined;
+    const written = await request(`drafts/${slot.id}?offset=${slot.written}`, 'PUT', chunk, headers);
     node.reset();
-    return `已接纳 ${written.written} 字节。`;
+    return requestId
+      ? `已接纳 ${written.written} 字节，凭证 ${written.request_id || requestId}（${written.receipt?.state || 'accepted'}）。`
+      : `已接纳 ${written.written} 字节。`;
   });
   button('seal', async () => {
     const slot = await request(`drafts/${selected().id}/seal`, 'POST');

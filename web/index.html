@@ -45,6 +45,7 @@
         <div id="draft-controls" class="controls" hidden>
           <form id="append">
             <label>分段内容<textarea name="chunk" rows="3" placeholder="从当前偏移追加 UTF-8 字节" required></textarea></label>
+            <label>请求标识（可选，用于写入凭证重放）<input name="request_id" maxlength="128" autocomplete="off" placeholder="例如 worker-a-seg0"></label>
             <button class="primary">追加</button>
           </form>
           <div class="actions"><button id="seal" type="button">封存</button><button id="abort" type="button">撤销草稿</button></div>
@@ -76,6 +77,21 @@
       <section class="panel" aria-labelledby="process-heading">
         <header><h2 id="process-heading">进程取样</h2><span class="subtle" id="sampling"></span></header>
         <dl class="sample" id="process-sample"></dl>
+      </section>
+      <section class="panel receipts-panel" aria-labelledby="receipt-heading">
+        <header><div><h2 id="receipt-heading">分段写入凭证</h2><p class="subtle">凭原请求标识取回已落盘结果，区分接纳 / 争用 / 复用</p></div>
+          <button id="receipt-recent" type="button">刷新记录</button></header>
+        <form id="receipt-query" class="controls receipt-query" autocomplete="off">
+          <label>请求标识<input name="request_id" required maxlength="128" placeholder="X-Cinder-Request-Id 原值"></label>
+          <button class="primary">查询凭证</button>
+        </form>
+        <div id="receipt-result" class="receipt-result" aria-live="polite">
+          <p class="subtle">输入追加请求携带的请求标识；响应丢失后可用同一标识重放核对。</p>
+        </div>
+        <div class="scroll receipt-scroll"><table>
+          <thead><tr><th scope="col">#</th><th scope="col">请求标识</th><th scope="col">结果</th><th scope="col">槽</th><th scope="col">段 / 摘要</th></tr></thead>
+          <tbody id="receipt-rows"></tbody>
+        </table></div>
       </section>
       </div>
     </div>

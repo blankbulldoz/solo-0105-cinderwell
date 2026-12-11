@@ -70,7 +70,7 @@
     },
     {
       "workflow_id": "receipts",
-      "command": "python3 examples/walkthrough.py receipts && python3 examples/walkthrough.py receipts --contrast"
+      "command": "python3 examples/walkthrough.py receipts && python3 examples/walkthrough.py receipts --contrast && python3 examples/accept_r004.py"
     },
     {
       "workflow_id": "reconnect",
