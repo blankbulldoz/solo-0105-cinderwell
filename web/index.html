@@ -23,7 +23,7 @@
     <div class="desk">
       <div class="stack">
       <section class="panel slots" aria-labelledby="slots-heading">
-        <header><h2 id="slots-heading">暂存槽</h2><button id="reap" type="button">立即回收一轮</button></header>
+        <header><h2 id="slots-heading">暂存槽</h2><span class="header-actions"><button id="retire-all" type="button">批量撤下在册槽</button><button id="reap" type="button">立即回收一轮</button></span></header>
         <form id="create" class="create">
           <label>槽名<input name="name" pattern="[A-Za-z0-9_\-]{1,36}" required placeholder="例如 kiln-a"></label>
           <label>声明字节数<input name="size" type="number" min="1" max="8388608" value="32" required></label>

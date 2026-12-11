@@ -1,0 +1,142 @@
+{
+  "host": {
+    "system": "Linux",
+    "release": "7.2.12-orbstack-00394-gbecdd6130068",
+    "machine": "aarch64",
+    "python": "3.11.2"
+  },
+  "instance": "2077fcc694594879a53437e5806d8cb2",
+  "thresholds": {
+    "retire_batch_max_ms": 150,
+    "process_sample_p95_ms": 60
+  },
+  "valid_batch": {
+    "batch_ms": [
+      0.331
+    ],
+    "reaped_after_close_only": true,
+    "round_ms": 9.478
+  },
+  "stale_identity_batch": {
+    "refusal": "slot_changed",
+    "batch_ms": [
+      0.47
+    ],
+    "old_new_content_differ": true,
+    "seven_members_intact": true
+  },
+  "overlapping_batches": {
+    "rounds": 12,
+    "outcomes": [
+      {
+        "left": 404,
+        "right": 200,
+        "snapshots": 1
+      },
+      {
+        "left": 200,
+        "right": 404,
+        "snapshots": 3
+      },
+      {
+        "left": 404,
+        "right": 200,
+        "snapshots": 1
+      },
+      {
+        "left": 404,
+        "right": 200,
+        "snapshots": 2
+      },
+      {
+        "left": 200,
+        "right": 404,
+        "snapshots": 1
+      },
+      {
+        "left": 200,
+        "right": 404,
+        "snapshots": 2
+      },
+      {
+        "left": 404,
+        "right": 200,
+        "snapshots": 2
+      },
+      {
+        "left": 404,
+        "right": 200,
+        "snapshots": 1
+      },
+      {
+        "left": 404,
+        "right": 200,
+        "snapshots": 2
+      },
+      {
+        "left": 200,
+        "right": 404,
+        "snapshots": 2
+      },
+      {
+        "left": 404,
+        "right": 200,
+        "snapshots": 2
+      },
+      {
+        "left": 200,
+        "right": 404,
+        "snapshots": 1
+      }
+    ],
+    "snapshots": 20,
+    "no_partial_retire": true,
+    "overlap_kept_other_names": true,
+    "batch_ms_max": 1.707
+  },
+  "concurrency_timing": {
+    "retire_batch": {
+      "max_ms": 1.299,
+      "p95_ms": 1.202,
+      "all_ms": [
+        1.232,
+        0.836,
+        0.813,
+        0.426,
+        0.5,
+        0.735,
+        0.376,
+        0.861,
+        0.769,
+        0.668,
+        0.326,
+        0.844,
+        0.779,
+        0.408,
+        1.299,
+        0.669,
+        0.583,
+        0.73,
+        0.416,
+        0.846,
+        0.524,
+        1.023,
+        1.033,
+        0.652
+      ],
+      "limit_ms": 150
+    },
+    "process_sample": {
+      "p95_ms": 3.042,
+      "max_ms": 3.565,
+      "samples": 24,
+      "limit_p95_ms": 60
+    },
+    "short_read": {
+      "p95_ms": 2.264,
+      "max_ms": 3.524,
+      "samples": 24
+    },
+    "thresholds_met": true
+  }
+}

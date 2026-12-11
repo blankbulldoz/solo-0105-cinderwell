@@ -41,6 +41,18 @@
       "command": "python3 examples/walkthrough.py retire && python3 examples/walkthrough.py retire --contrast"
     },
     {
+      "workflow_id": "batch_retire",
+      "command": "python3 examples/walkthrough.py batch_retire && python3 examples/walkthrough.py batch_retire --contrast"
+    },
+    {
+      "workflow_id": "batch_conflict",
+      "command": "python3 examples/walkthrough.py batch_conflict && python3 examples/walkthrough.py batch_conflict --contrast"
+    },
+    {
+      "workflow_id": "batch_verify",
+      "command": "python3 examples/batch_verify.py --report examples/batch_verify_report.json"
+    },
+    {
       "workflow_id": "reap",
       "command": "python3 examples/walkthrough.py reap && python3 examples/walkthrough.py reap --contrast"
     },

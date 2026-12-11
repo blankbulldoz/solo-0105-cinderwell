@@ -4,6 +4,7 @@ const kinds = {
   draft_opened: '开槽', append_committed: '分段已接纳', slot_sealed: '封存完成',
   ticket_issued: '签发读票', ticket_closed: '关闭读票', ticket_expired: '读票到期',
   read_entered: '读流入场', read_left: '读流离场', slot_retired: '撤下槽名',
+  slots_retired: '批量撤下槽名',
   draft_aborted: '撤销草稿', draft_failed: '草稿写入中止', sweep: '回收轮次',
   policy_published: '发布策略', policy_restored: '恢复策略', refusal: '请求已拒绝', disk_error: '介质操作失败',
 };

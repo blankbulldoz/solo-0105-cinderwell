@@ -37,7 +37,8 @@ class Spool:
     def detach(self, slot, event):
         self.names.detach(slot)
         self.retired[slot.id] = slot
-        self.events.add(event, id=slot.id, name=slot.name)
+        if event:
+            self.events.add(event, id=slot.id, name=slot.name)
         return slot.public()
 
     def retire(self, name, identity):
@@ -46,6 +47,20 @@ class Spool:
             if slot.id != identity:
                 raise Refusal(409, 'slot_changed', '该名字已对应另一槽身份。')
             return self.detach(slot, 'slot_retired')
+
+    def retire_many(self, entries):
+        """Validate the whole batch first, then detach every name atomically."""
+        with self.lock:
+            planned = []
+            for name, identity in entries:
+                slot = self.names.named(name)
+                if slot.id != identity:
+                    raise Refusal(409, 'slot_changed', '该名字已对应另一槽身份。')
+                planned.append(slot)
+            retired = [self.detach(slot, None) for slot in planned]
+            self.events.add('slots_retired', count=len(retired),
+                            ids=[slot['id'] for slot in retired])
+            return {'retired': retired, 'count': len(retired)}
 
     def policy(self):
         with self.lock:

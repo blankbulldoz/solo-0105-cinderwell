@@ -1,4 +1,4 @@
-from cinderwell.transport.inputs import body, fields, integer, query_int
+from cinderwell.transport.inputs import body, fields, integer, query_int, retirements
 
 
 def command(request, spool, parts, query):
@@ -19,6 +19,8 @@ def command(request, spool, parts, query):
             return 201, spool.tickets.issue(name, ttl)
         case 'POST', ['cw', 'slots', name, 'retire']:
             return 200, spool.retire(name, fields(request, ('id',))['id'])
+        case 'POST', ['cw', 'retirements']:
+            return 200, spool.retire_many(retirements(request))
         case 'POST', ['cw', 'read', ticket, 'close']:
             return 200, spool.tickets.close(ticket)
         case 'POST', ['cw', 'reap']:

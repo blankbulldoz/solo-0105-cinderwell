@@ -141,6 +141,70 @@ def retire(c, edge):
             'round_ms': elapsed(start)}
 
 
+def batch_retire(c, edge):
+    paced(c, limit_bytes=128 * 1024)
+    payload = b'k' * 4096
+    slots = [c.sealed(f'kiln-{i}', payload) for i in range(8)]
+    tickets = [c.ticket(slot['name']) for slot in slots]
+    start = monotonic_ns()
+    if edge:
+        result = c.retire_many(
+            [{'name': slot['name'], 'id': '0' * 32} for slot in slots], 409)
+        assert result['error'] == 'slot_changed'
+        assert set(c.visible_names()) == {slot['name'] for slot in slots}
+    else:
+        result = c.retire_many([{'name': slot['name'], 'id': slot['id']} for slot in slots])
+        assert result['count'] == 8 and len(result['retired']) == 8
+        assert not c.visible_names()
+        for slot, token in zip(slots, tickets):
+            assert c.ticket(slot['name'], status=404)['error'] == 'slot_missing'
+            assert c.pull(token) == payload
+        status = c.get('status')
+        assert status['retired_count'] == 8
+        assert status['charged_bytes'] == 8 * 4096
+        before = c.post('reap')
+        assert not before['removed']
+        for token in tickets:
+            c.close(token)
+        removed = c.post('reap')['removed']
+        assert sorted(removed) == sorted(slot['id'] for slot in slots)
+        after = c.get('status')
+        assert after['retired_count'] == 0 and after['charged_bytes'] == 0
+    return {'batch_size': 8, 'refused_before_detach': edge,
+            'visible_after': len(c.visible_names()), 'round_ms': elapsed(start)}
+
+
+def batch_conflict(c, edge):
+    paced(c, limit_bytes=128 * 1024)
+    old_payload, new_payload = b'o' * 4096, b'n' * 4096
+    members = [c.sealed(f'valid-{i}', old_payload) for i in range(7)]
+    shared = c.sealed('shared', old_payload)
+    old_ticket = c.ticket(shared['name'])
+    start = monotonic_ns()
+    if edge:
+        c.retire(shared)
+        replacement = c.sealed('shared', new_payload)
+        stale = {'name': 'shared', 'id': shared['id']}
+        refusal = c.retire_many(
+            [stale] + [{'name': slot['name'], 'id': slot['id']} for slot in members], 409)
+        assert refusal['error'] == 'slot_changed'
+        assert set(c.visible_names()) == {slot['name'] for slot in members} | {'shared'}
+        new_ticket = c.ticket(replacement['name'])
+        assert c.pull(old_ticket) == old_payload
+        assert c.pull(new_ticket) == new_payload
+        assert c.pull(c.ticket(shared['name'])) == new_payload
+        outcome = {'refusal': 'slot_changed'}
+    else:
+        result = c.retire_many(
+            [{'name': shared['name'], 'id': shared['id']}]
+            + [{'name': slot['name'], 'id': slot['id']} for slot in members])
+        assert result['count'] == 8 and not c.visible_names()
+        assert c.pull(old_ticket) == old_payload
+        outcome = {'retired': result['count']}
+    return {**outcome, 'old_and_new_bytes_differ': old_payload != new_payload,
+            'round_ms': elapsed(start)}
+
+
 def reap(c, edge):
     paced(c, reap_items=1, limit_bytes=4 * len(SMALL))
     hold = c.sealed('hold', SMALL)

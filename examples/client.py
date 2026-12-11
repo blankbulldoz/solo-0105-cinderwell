@@ -67,6 +67,13 @@ class Client:
     def retire(self, slot, status=200):
         return self.post(f'slots/{slot["name"]}/retire', {'id': slot['id']}, status)
 
+    def retire_many(self, items, status=200):
+        return self.post('retirements', {'items': items}, status)
+
+    def visible_names(self):
+        return {slot['name']: slot for slot in self.get('status')['slots']
+                if slot['state'] == 'sealed'}
+
     def close(self, token):
         return self.post(f'read/{token["ticket"]}/close')
 

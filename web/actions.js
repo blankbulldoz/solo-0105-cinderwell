@@ -67,6 +67,14 @@ export function bind(state, refresh, loadPolicy) {
     await request(`slots/${slot.name}/retire`, 'POST', { id: slot.id });
     return '槽名已撤下，原读票可继续使用。';
   });
+  button('retire-all', async () => {
+    const items = state.status.slots
+      .filter((slot) => slot.state === 'sealed')
+      .map((slot) => ({ name: slot.name, id: slot.id }));
+    if (!items.length) throw new Error('当前没有在册的已封存槽。');
+    const result = await request('retirements', 'POST', { items });
+    return `已整批撤下 ${result.count} 个槽名，原读票可继续使用。`;
+  });
   button('reap', async () => {
     const result = await request('reap', 'POST');
     return `本轮回收 ${result.removed.length} 个，${result.failed.length} 个暂未能删除。`;
