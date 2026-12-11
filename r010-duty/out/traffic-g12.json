@@ -1,0 +1,8 @@
+{
+ "reads": 381,
+ "verified_ok": 381,
+ "failures": [],
+ "failure_count": 0,
+ "p95_ms": 1.097,
+ "max_ms": 3.05
+}

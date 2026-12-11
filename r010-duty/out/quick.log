@@ -1,0 +1,40 @@
+RUN_ID=20261211-041912 WORK=/tmp/r010-duty-20261211-041912 OUT=/workspace/r010-duty/out
+=== group limit=12288 (12 KiB) root=/tmp/r010-duty-20261211-041912/g12 ===
+  server port=42715 instance=24657b1c99f144ccb569203edb4c37a0
+  [12KiB  main A r1 reap_only      ] admit=False T=None charged0=82176 released=4096
+  [12KiB  main A r1 release        ] admit=True T=521.711 charged0=82176 released=73728
+  [12KiB  main A r1 borrow         ] admit=True T=1.099 charged0=82176 released=-8192
+  [12KiB  main A r1 borrow_small   ] admit=False T=None charged0=82176 released=0
+  [12KiB  main B r1 reap_only      ] admit=False T=None charged0=82176 released=20480
+  [12KiB  main B r1 release        ] admit=True T=83.009 charged0=82176 released=73728
+  [12KiB  main B r1 borrow         ] admit=True T=1.443 charged0=82176 released=-8192
+  [12KiB  main B r1 borrow_small   ] admit=False T=None charged0=82176 released=0
+  [12KiB  mini M r1 reap_only      ] admit=True T=0.737 charged0=10496 released=0
+  [12KiB  mini M r1 ticket_only    ] admit=False T=None charged0=10496 released=0
+  [12KiB  mini M r1 abort_reap     ] admit=True T=1.235 charged0=10496 released=2048
+  [12KiB  mini M r1 borrow_8k      ] admit=True T=1.04 charged0=10496 released=-8192
+  [12KiB  mini M r1 borrow_min     ] admit=True T=1.605 charged0=10496 released=-8192
+  [12KiB  mini M r1 borrow_minus1  ] admit=False T=None charged0=10496 released=0
+=== group limit=16384 (16 KiB) root=/tmp/r010-duty-20261211-041912/g16 ===
+  server port=37763 instance=5096479df7f645bc8246befc4a3a10d3
+  [16KiB  main A r1 reap_only      ] admit=False T=None charged0=82176 released=4096
+  [16KiB  main A r1 release        ] admit=True T=529.316 charged0=82176 released=73728
+  [16KiB  main A r1 borrow         ] admit=True T=1.747 charged0=82176 released=-8192
+  [16KiB  main A r1 borrow_small   ] admit=False T=None charged0=82176 released=0
+  [16KiB  main B r1 reap_only      ] admit=False T=None charged0=82176 released=20480
+  [16KiB  main B r1 release        ] admit=True T=76.385 charged0=82176 released=73728
+  [16KiB  main B r1 borrow         ] admit=True T=1.348 charged0=82176 released=-8192
+  [16KiB  main B r1 borrow_small   ] admit=False T=None charged0=82176 released=0
+  [16KiB  mini M r1 reap_only      ] admit=True T=0.693 charged0=12544 released=0
+  [16KiB  mini M r1 ticket_only    ] admit=False T=None charged0=12544 released=0
+  [16KiB  mini M r1 abort_reap     ] admit=True T=1.251 charged0=12544 released=4096
+  [16KiB  mini M r1 borrow_8k      ] admit=True T=1.274 charged0=12544 released=-8192
+  [16KiB  mini M r1 borrow_min     ] admit=True T=1.238 charged0=12544 released=-8192
+  [16KiB  mini M r1 borrow_minus1  ] admit=False T=None charged0=12544 released=0
+
+=== SAMPLER p95 ===
+  g12: n=181 p50=0.723 p95=1.354 p99=1.819 max=2.431 err=0 pid_changed=False
+  traffic: 149 reads ok=149 fail=0 p95=1.147
+  g16: n=181 p50=0.767 p95=1.39 p99=2.275 max=3.592 err=0 pid_changed=False
+  traffic: 152 reads ok=152 fail=0 p95=1.064
+DONE

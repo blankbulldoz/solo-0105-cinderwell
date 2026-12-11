@@ -1,0 +1,452 @@
+{
+ "run_id": "20261211-042215",
+ "work": "/tmp/r010-duty-20261211-042215",
+ "target_bytes": 8192,
+ "profiles": {
+  "A": {
+   "f": 65536,
+   "h": 8192,
+   "n": 4096,
+   "d": 4096,
+   "dw": 1024,
+   "align": 0.1
+  },
+  "B": {
+   "f": 12288,
+   "h": 32768,
+   "n": 20480,
+   "d": 16384,
+   "dw": 4096,
+   "align": 0.0
+  }
+ },
+ "mini": {
+  "12288": {
+   "n": 8192,
+   "h": 1024,
+   "d": 1024,
+   "dw": 256
+  },
+  "16384": {
+   "n": 8192,
+   "h": 2048,
+   "d": 2048,
+   "dw": 512
+  }
+ },
+ "groups": [
+  {
+   "tag": "g12",
+   "limit_bytes": 12288,
+   "instance": "4705689385af40cdb77699dd690173db",
+   "pid": 9799,
+   "wall_s": 10.7,
+   "sampler": {
+    "samples": 458,
+    "errors": 0,
+    "pid": 9799,
+    "pid_changed": false,
+    "min_ms": 0.39,
+    "p50_ms": 0.737,
+    "p95_ms": 1.424,
+    "p99_ms": 1.94,
+    "max_ms": 2.068,
+    "disk_free_min": 91813892096,
+    "disk_free_max": 91814854656
+   },
+   "traffic": {
+    "reads": 381,
+    "verified_ok": 381,
+    "failures": [],
+    "failure_count": 0,
+    "p95_ms": 1.097,
+    "max_ms": 3.05
+   },
+   "timing_table": {
+    "g12|A|reap_only": {
+     "runs": 3,
+     "admitted_runs": 0,
+     "t_ms_all": [
+      null,
+      null,
+      null
+     ],
+     "t_ms_admitted": [],
+     "t_min": null,
+     "t_median": null,
+     "t_max": null,
+     "within_250": false,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g12|A|release": {
+     "runs": 3,
+     "admitted_runs": 3,
+     "t_ms_all": [
+      527.598,
+      522.735,
+      525.156
+     ],
+     "t_ms_admitted": [
+      527.598,
+      522.735,
+      525.156
+     ],
+     "t_min": 522.735,
+     "t_median": 525.156,
+     "t_max": 527.598,
+     "within_250": false,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g12|A|borrow": {
+     "runs": 3,
+     "admitted_runs": 3,
+     "t_ms_all": [
+      3.171,
+      1.311,
+      1.07
+     ],
+     "t_ms_admitted": [
+      3.171,
+      1.311,
+      1.07
+     ],
+     "t_min": 1.07,
+     "t_median": 1.311,
+     "t_max": 3.171,
+     "within_250": true,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g12|A|borrow_small": {
+     "runs": 3,
+     "admitted_runs": 0,
+     "t_ms_all": [
+      null,
+      null,
+      null
+     ],
+     "t_ms_admitted": [],
+     "t_min": null,
+     "t_median": null,
+     "t_max": null,
+     "within_250": false,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g12|B|reap_only": {
+     "runs": 3,
+     "admitted_runs": 0,
+     "t_ms_all": [
+      null,
+      null,
+      null
+     ],
+     "t_ms_admitted": [],
+     "t_min": null,
+     "t_median": null,
+     "t_max": null,
+     "within_250": false,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g12|B|release": {
+     "runs": 3,
+     "admitted_runs": 3,
+     "t_ms_all": [
+      89.398,
+      89.743,
+      86.061
+     ],
+     "t_ms_admitted": [
+      89.398,
+      89.743,
+      86.061
+     ],
+     "t_min": 86.061,
+     "t_median": 89.398,
+     "t_max": 89.743,
+     "within_250": true,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g12|B|borrow": {
+     "runs": 3,
+     "admitted_runs": 3,
+     "t_ms_all": [
+      1.405,
+      1.108,
+      1.075
+     ],
+     "t_ms_admitted": [
+      1.405,
+      1.108,
+      1.075
+     ],
+     "t_min": 1.075,
+     "t_median": 1.108,
+     "t_max": 1.405,
+     "within_250": true,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g12|B|borrow_small": {
+     "runs": 3,
+     "admitted_runs": 0,
+     "t_ms_all": [
+      null,
+      null,
+      null
+     ],
+     "t_ms_admitted": [],
+     "t_min": null,
+     "t_median": null,
+     "t_max": null,
+     "within_250": false,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    }
+   }
+  },
+  {
+   "tag": "g16",
+   "limit_bytes": 16384,
+   "instance": "edc01cfdee0046639dcaf07c3f73d650",
+   "pid": 14290,
+   "wall_s": 10.72,
+   "sampler": {
+    "samples": 462,
+    "errors": 0,
+    "pid": 14290,
+    "pid_changed": false,
+    "min_ms": 0.397,
+    "p50_ms": 0.741,
+    "p95_ms": 1.348,
+    "p99_ms": 2.251,
+    "max_ms": 2.586,
+    "disk_free_min": 91813892096,
+    "disk_free_max": 91813892096
+   },
+   "traffic": {
+    "reads": 382,
+    "verified_ok": 382,
+    "failures": [],
+    "failure_count": 0,
+    "p95_ms": 1.25,
+    "max_ms": 2.102
+   },
+   "timing_table": {
+    "g16|A|reap_only": {
+     "runs": 3,
+     "admitted_runs": 0,
+     "t_ms_all": [
+      null,
+      null,
+      null
+     ],
+     "t_ms_admitted": [],
+     "t_min": null,
+     "t_median": null,
+     "t_max": null,
+     "within_250": false,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g16|A|release": {
+     "runs": 3,
+     "admitted_runs": 3,
+     "t_ms_all": [
+      522.208,
+      545.475,
+      536.826
+     ],
+     "t_ms_admitted": [
+      522.208,
+      545.475,
+      536.826
+     ],
+     "t_min": 522.208,
+     "t_median": 536.826,
+     "t_max": 545.475,
+     "within_250": false,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g16|A|borrow": {
+     "runs": 3,
+     "admitted_runs": 3,
+     "t_ms_all": [
+      1.554,
+      1.106,
+      1.128
+     ],
+     "t_ms_admitted": [
+      1.554,
+      1.106,
+      1.128
+     ],
+     "t_min": 1.106,
+     "t_median": 1.128,
+     "t_max": 1.554,
+     "within_250": true,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g16|A|borrow_small": {
+     "runs": 3,
+     "admitted_runs": 0,
+     "t_ms_all": [
+      null,
+      null,
+      null
+     ],
+     "t_ms_admitted": [],
+     "t_min": null,
+     "t_median": null,
+     "t_max": null,
+     "within_250": false,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g16|B|reap_only": {
+     "runs": 3,
+     "admitted_runs": 0,
+     "t_ms_all": [
+      null,
+      null,
+      null
+     ],
+     "t_ms_admitted": [],
+     "t_min": null,
+     "t_median": null,
+     "t_max": null,
+     "within_250": false,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g16|B|release": {
+     "runs": 3,
+     "admitted_runs": 3,
+     "t_ms_all": [
+      82.318,
+      78.809,
+      84.881
+     ],
+     "t_ms_admitted": [
+      82.318,
+      78.809,
+      84.881
+     ],
+     "t_min": 78.809,
+     "t_median": 82.318,
+     "t_max": 84.881,
+     "within_250": true,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g16|B|borrow": {
+     "runs": 3,
+     "admitted_runs": 3,
+     "t_ms_all": [
+      1.605,
+      1.206,
+      1.173
+     ],
+     "t_ms_admitted": [
+      1.605,
+      1.206,
+      1.173
+     ],
+     "t_min": 1.173,
+     "t_median": 1.206,
+     "t_max": 1.605,
+     "within_250": true,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    },
+    "g16|B|borrow_small": {
+     "runs": 3,
+     "admitted_runs": 0,
+     "t_ms_all": [
+      null,
+      null,
+      null
+     ],
+     "t_ms_admitted": [],
+     "t_min": null,
+     "t_median": null,
+     "t_max": null,
+     "within_250": false,
+     "surface_charged0": [
+      82176
+     ],
+     "refusal_codes": [
+      "space_limit"
+     ]
+    }
+   }
+  }
+ ],
+ "trial_count": 60
+}
