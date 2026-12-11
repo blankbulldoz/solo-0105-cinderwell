@@ -1,5 +1,6 @@
 import argparse
 import json
+import os
 import signal
 
 from cinderwell.service import Spool
@@ -20,7 +21,8 @@ def main():
 
     signal.signal(signal.SIGTERM, stop)
     signal.signal(signal.SIGINT, stop)
-    spool = Spool(options.root)
+    fault_seam = os.environ.get('CINDERWELL_FAULT_SEAM') == '1'
+    spool = Spool(options.root, fault_seam=fault_seam)
     try:
         with SpoolServer((options.bind, options.port), spool) as server:
             print(json.dumps({'port': server.server_port, 'instance': spool.instance}), flush=True)

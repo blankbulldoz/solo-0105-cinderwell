@@ -41,3 +41,28 @@ docker run --rm -it -p 127.0.0.1:8769:8769 cinderwell-local
 ## 运行态观察
 
 `/cw/process` 的 `proc.io.rchar` 来自进程累计读取计数，覆盖缓存命中的读取及进程内其他输入。`disk_free` 属于整个暂存卷。运行态对照时记录前后差值，并与读流完成事件、声明量、字节摘要、策略代次和进程身份联合核对。`examples/walkthrough.py` 可复演关闭读票、撤名、请求断开以及恢复时的在途行为。
+
+## 读流生命周期与统一归还契约（r008）
+
+另一种客户端复用读流时，一次交付的责任在同一处闭环：`Readers.start` 校验读票、槽身份、窗口与现行代次并预留一个在途读名额，成功打开卷文件后登记 `Slot.readers` 并发出 `read_entered`；传输层固定入场代次的分块与节拍；`Readers.settle` 是唯一归还入口且幂等，三种结局共用同一契约：
+
+| 结局 `read_left.result` | 触发情形 | 归还动作 |
+|---|---|---|
+| `complete` | 窗口声明字节全部写入套接字（普通结束） | 关文件、`Slot.readers-1`、`Credits.reads-1`、恰好一条终止记录 |
+| `peer_closed` | 对端在响应头刷出前或正文发送中关闭/重置连接 | 同上，`sent` 为已成功写入的字节 |
+| `setup_failed` | 响应头建立前开读等可控 I/O 失败 | 读名额在入场路径即归还，槽引用从未登记；落一条 `phase=open` 终止记录，HTTP 层仍返回既有 503 |
+| `disk_error` | 响应建立后读源文件或写套接字的其他 OSError | 同上 |
+
+每个租约有 `lease_id`，通过响应头 `X-Cinder-Stream` 回给客户端，并写入 `read_entered`/`read_left` 的 `stream` 字段；客户端可用它把自己的连接与事件窗口里唯一的终止记录一一对应。终止记录还带 `ticket`、`edition`、`accepted`、`sent`、`phase` 与 `elapsed_ns`。结算幂等保证：重复收尾不会二次归还名额或产生第二条终止记录。回收循环仍只在 `Slot.readers == 0` 且无有效票据持有时删除文件并释放声明占额——关票、撤名都不会终止已入场的响应。
+
+Linux 同实例四轮交错复演（257024 字节慢读、同票第二次读取、关票/撤名/日常回收交错、一中止一读完、响应头前可控 I/O 失败与正常对照、每轮核对事件/名额/字节/后续开槽、末连接离场 200ms 内手动回收确认占额、`/cw/process` p95 ≤ 60ms、他槽读写继续）：
+
+```sh
+python3 examples/r008_lifecycle.py
+```
+
+脚本自行拉起唯一服务进程（环回随机端口、临时根目录），通过环境变量 `CINDERWELL_FAULT_SEAM=1` 开启仅复演用的一次性故障武装文件 `.cw-fault-arm.json`（默认关闭，不影响正常行为）；全部断言通过时退出码为 0，并打印 `R008_REPORT` JSON。契约的快速回归测试：
+
+```sh
+PYTHONPATH=. python3 -m unittest discover -s tests -p 'test_*.py'
+```

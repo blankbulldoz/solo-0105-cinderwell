@@ -10,7 +10,7 @@
     ".css"
   ],
   "testing": "deferred",
-  "build_command": "python3 -m compileall -q cinderwell examples",
+  "build_command": "python3 -m compileall -q cinderwell examples tests",
   "workflow_checks": [
     {
       "workflow_id": "reserve",
@@ -75,6 +75,14 @@
     {
       "workflow_id": "reconnect",
       "command": "python3 examples/walkthrough.py reconnect && python3 examples/walkthrough.py reconnect --contrast"
+    },
+    {
+      "workflow_id": "r008-read-lifecycle",
+      "command": "python3 examples/r008_lifecycle.py"
+    },
+    {
+      "workflow_id": "r008-contract-tests",
+      "command": "PYTHONPATH=. python3 -m unittest discover -s tests -p 'test_*.py'"
     }
   ]
 }

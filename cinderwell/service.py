@@ -15,7 +15,7 @@ from cinderwell.store.writers import Writers
 
 
 class Spool:
-    def __init__(self, root):
+    def __init__(self, root, fault_seam=False):
         self.lock = Lock()
         self.instance = uuid4().hex
         self.editions = Editions()
@@ -23,7 +23,7 @@ class Spool:
         self.credits = Credits()
         self.names = Names()
         self.retired = {}
-        self.disk = Disk(root)
+        self.disk = Disk(root, fault_seam=fault_seam)
         self.writers = Writers(self)
         self.tickets = Tickets(self)
         self.readers = Readers(self)
